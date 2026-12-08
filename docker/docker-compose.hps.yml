@@ -1,0 +1,12 @@
+services:
+  melodic:
+    # Bind the live host device tree instead of resolving a ttyUSB device only
+    # once when the container is created.  Together with the CH340 cgroup rule,
+    # this lets a restarted serial node follow udev aliases after unplug/replug.
+    volumes:
+      - /dev:/host/dev:rw
+    device_cgroup_rules:
+      - "c 188:* rwm"
+    environment:
+      HPS_FT_LEFT_PORT: /host/dev/hps_ft_left
+      HPS_FT_RIGHT_PORT: /host/dev/hps_ft_right

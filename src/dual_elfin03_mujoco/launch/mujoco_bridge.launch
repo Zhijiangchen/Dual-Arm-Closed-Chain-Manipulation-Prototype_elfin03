@@ -1,0 +1,24 @@
+<launch>
+  <arg name="model_xml" default="$(find dual_elfin03_description)/mujoco/dual_arm_elfin3_torque_grasp.xml"/>
+  <arg name="show_viewer" default="true"/>
+  <arg name="realtime_factor" default="1.0"/>
+  <arg name="publish_clock" default="false"/>
+  <arg name="joint_state_topic" default="/joint_states"/>
+  <arg name="torque_command_topic" default="/dual_elfin03/mujoco/torque_command"/>
+  <arg name="python_executable" default="/opt/python3.8/bin/python3.8"/>
+  <arg name="initial_q" default="[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"/>
+  <node pkg="dual_elfin03_mujoco" type="dual_elfin03_mujoco_bridge.py"
+        name="dual_elfin03_mujoco_bridge" output="screen" required="true"
+        launch-prefix="$(arg python_executable)">
+    <param name="model_xml" value="$(arg model_xml)"/>
+    <param name="show_viewer" value="$(arg show_viewer)"/>
+    <param name="realtime_factor" value="$(arg realtime_factor)"/>
+    <param name="publish_clock" value="$(arg publish_clock)"/>
+    <param name="joint_state_topic" value="$(arg joint_state_topic)"/>
+    <param name="torque_command_topic" value="$(arg torque_command_topic)"/>
+    <rosparam param="initial_q" subst_value="true">$(arg initial_q)</rosparam>
+    <param name="feedback_period" value="0.004"/>
+    <param name="command_timeout" value="0.1"/>
+    <param name="wait_for_first_command" value="true"/>
+  </node>
+</launch>

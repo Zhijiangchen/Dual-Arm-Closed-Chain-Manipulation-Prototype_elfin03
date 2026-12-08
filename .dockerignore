@@ -1,0 +1,12 @@
+build/
+devel/
+install/
+logs/
+outputs/
+**/__pycache__/
+**/.pytest_cache/
+**/pytest-cache-files-*/
+*.py[cod]
+*.mat
+*.gif
+*.log

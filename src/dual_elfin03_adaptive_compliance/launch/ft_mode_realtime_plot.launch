@@ -1,0 +1,18 @@
+<launch>
+  <arg name="show_plot" default="true"/>
+  <arg name="output_directory" default="/root/dual_elfin03_outputs"/>
+  <arg name="window_seconds" default="60.0"/>
+  <node pkg="dual_elfin03_adaptive_compliance" type="dual_ft_mode_realtime_plot.py"
+        name="dual_ft_mode_realtime_plot" output="screen">
+    <param name="show_plot" value="$(arg show_plot)"/>
+    <param name="output_directory" value="$(arg output_directory)"/>
+    <param name="window_seconds" value="$(arg window_seconds)"/>
+    <param name="sample_rate" value="50.0"/>
+    <param name="left_topic" value="/dual_elfin03/ft/left/raw"/>
+    <param name="right_topic" value="/dual_elfin03/ft/right/raw"/>
+    <param name="state_topic" value="/dual_elfin03_grasp/state"/>
+    <param name="transport_state_topic" value="/dual_elfin03_transport/state"/>
+    <param name="diagnostics_topic" value="/dual_elfin03_grasp/diagnostics"/>
+    <param name="pregrasp_active_topic" value="/dual_elfin03_grasp/pregrasp_active"/>
+  </node>
+</launch>

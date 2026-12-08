@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dual_elfin03_planner</name>
+  <version>0.14.0</version>
+  <description>
+    Self-developed 12-DOF dual-Elfin03 RRT-Connect planner using Pinocchio/HPP-FCL.
+  </description>
+
+  <maintainer email="liucong.cdhaw@gmail.com">pepper_harvest_project</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- ROS 通信依赖 -->
+  <depend>actionlib</depend>
+  <depend>geometry_msgs</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>dual_elfin03_msgs</depend>
+
+  <!-- Python/机器人模型运行依赖 -->
+  <depend>pinocchio</depend>
+  <depend>hpp-fcl</depend>
+
+  <!--
+    rosdep 会根据 Melodic/Noetic 的 Python 主版本解析这些键。
+    代码本身保持 Python 2.7 / Python 3 共同语法。
+  -->
+  <exec_depend>python-numpy</exec_depend>
+  <exec_depend>python-futures</exec_depend>
+  <exec_depend>python-scipy</exec_depend>
+  <exec_depend>python-matplotlib</exec_depend>
+  <exec_depend>python-pil</exec_depend>
+
+  <!--
+    trimesh是可选的Visual mesh加载后端；未安装时可视化自动退化为关节骨架。
+    不把它设为强制rosdep，以免影响无图形服务器上的规划功能。
+  -->
+
+  <!--
+    Python toppra是可选后端：requireTOPPRA=true时必须在运行环境单独安装；
+    不设为整个包的强制rosdep，避免没有TOPP-RA时阻止其他算法运行。
+  -->
+  <exec_depend>python-rospkg</exec_depend>
+  <exec_depend>python-yaml</exec_depend>
+
+  <!--
+    双臂 URDF、网格、FT 连接体和 TCP 均来自本工作区描述包。
+  -->
+  <exec_depend>dual_elfin03_description</exec_depend>
+
+  <test_depend>python-nose</test_depend>
+
+  <export/>
+</package>

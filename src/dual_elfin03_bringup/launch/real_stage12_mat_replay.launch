@@ -1,0 +1,15 @@
+<launch>
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <arg name="velocity_scale" default="0.10"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <include file="$(find dual_elfin03_bringup)/launch/real_tcp_planning_control.launch">
+    <arg name="left_robot_ip" value="$(arg left_robot_ip)"/>
+    <arg name="right_robot_ip" value="$(arg right_robot_ip)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="auto_startup" value="$(arg auto_startup)"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/stage12_reference.launch"/>
+</launch>

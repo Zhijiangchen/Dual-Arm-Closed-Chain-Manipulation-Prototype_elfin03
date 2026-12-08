@@ -1,0 +1,11 @@
+<launch>
+  <arg name="stage_config" default="$(find pregrasp_grasp)/config/pregrasp_grasp.yaml"/>
+  <arg name="planner_config" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="urdf_path" default="$(find dual_elfin03_description)/urdf/dual_arm_elfin3.urdf"/>
+  <node pkg="pregrasp_grasp" type="test_pregrasp_to_grasp.py"
+        name="test_pregrasp_to_grasp" output="screen">
+    <param name="stage_config" value="$(arg stage_config)"/>
+    <param name="planner_config" value="$(arg planner_config)"/>
+    <param name="urdf_path" value="$(arg urdf_path)"/>
+  </node>
+</launch>

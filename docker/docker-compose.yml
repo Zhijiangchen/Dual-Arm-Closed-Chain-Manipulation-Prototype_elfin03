@@ -1,0 +1,30 @@
+services:
+  melodic:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.melodic
+    image: dual-elfin03-planner:melodic
+    container_name: dual_elfin03_melodic
+    network_mode: host
+    ipc: host
+    environment:
+      ROS_MASTER_URI: http://127.0.0.1:11311
+      ROS_HOSTNAME: 127.0.0.1
+      DISPLAY: ${DISPLAY}
+      QT_X11_NO_MITSHM: "1"
+      # Default to Mesa software GL so an Ubuntu 24.04/NVIDIA host does not
+      # try to load its incompatible host nvidia-drm driver inside Bionic.
+      LIBGL_ALWAYS_SOFTWARE: ${LIBGL_ALWAYS_SOFTWARE:-1}
+      XAUTHORITY: /root/.Xauthority
+      # Keep production and offline tests on the same strict YAML contract.
+      # Set true explicitly only when the labelled Melodic fallback is needed.
+      E03_ALLOW_TOPPRA_FALLBACK: "false"
+    volumes:
+      - ..:/opt/dual_elfin03_project:ro
+      - ../outputs:/root/dual_elfin03_outputs
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY:-${HOME}/.Xauthority}:/root/.Xauthority:ro
+    working_dir: /ws
+    stdin_open: true
+    tty: true
+    command: bash

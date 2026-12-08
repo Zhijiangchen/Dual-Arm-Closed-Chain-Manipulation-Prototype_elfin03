@@ -1,0 +1,51 @@
+<launch>
+  <arg name="model_xml" default="$(find dual_elfin03_description)/mujoco/dual_arm_elfin3_torque_grasp.xml"/>
+  <arg name="show_viewer" default="true"/>
+  <arg name="realtime_factor" default="1.0"/>
+  <arg name="torque_topic" default="/dual_elfin03/mujoco/torque_command"/>
+  <arg name="mujoco_python" default="/opt/python3.8/bin/python3.8"/>
+  <arg name="initial_q" default="[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"/>
+  <arg name="run_single_target_test" default="true"/>
+  <arg name="publish_planned_trajectory" default="true"/>
+  <arg name="left_target_xyz" default="[-0.125, 0.0, 0.065]"/>
+  <arg name="left_target_rpy_degrees" default="[0.0, 90.0, 0.0]"/>
+  <arg name="right_target_xyz" default="[0.125, 0.0, 0.065]"/>
+  <arg name="right_target_rpy_degrees" default="[0.0, -90.0, 0.0]"/>
+  <arg name="speed_scale" default="1.0"/>
+  <arg name="allowed_computation_time" default="0.0"/>
+  <arg name="desired_trajectory_time" default="0.0"/>
+  <arg name="maximum_execution_time" default="0.0"/>
+  <arg name="random_seed" default="1"/>
+
+  <!-- MuJoCo is the only joint-state source; do not start the GUI fake publisher. -->
+  <include file="$(find dual_elfin03_bringup)/launch/planning.launch">
+    <arg name="use_joint_state_publisher" value="false"/>
+    <arg name="publish_planned_trajectory" value="$(arg publish_planned_trajectory)"/>
+  </include>
+  <include file="$(find dual_elfin03_trajectory_control)/launch/trajectory_control.launch">
+    <arg name="command_output_enabled" value="true"/>
+    <arg name="joint_state_topic" value="/joint_states"/>
+    <arg name="torque_command_topic" value="$(arg torque_topic)"/>
+  </include>
+  <include file="$(find dual_elfin03_mujoco)/launch/mujoco_bridge.launch">
+    <arg name="model_xml" value="$(arg model_xml)"/>
+    <arg name="show_viewer" value="$(arg show_viewer)"/>
+    <arg name="realtime_factor" value="$(arg realtime_factor)"/>
+    <arg name="torque_command_topic" value="$(arg torque_topic)"/>
+    <arg name="python_executable" value="$(arg mujoco_python)"/>
+    <arg name="initial_q" value="$(arg initial_q)"/>
+  </include>
+  <node if="$(arg run_single_target_test)" pkg="dual_elfin03_mujoco"
+        type="run_single_world_target_test.py"
+        name="dual_elfin03_mujoco_single_target_test" output="screen">
+    <rosparam param="left_target_xyz" subst_value="true">$(arg left_target_xyz)</rosparam>
+    <rosparam param="left_target_rpy_degrees" subst_value="true">$(arg left_target_rpy_degrees)</rosparam>
+    <rosparam param="right_target_xyz" subst_value="true">$(arg right_target_xyz)</rosparam>
+    <rosparam param="right_target_rpy_degrees" subst_value="true">$(arg right_target_rpy_degrees)</rosparam>
+    <param name="speed_scale" value="$(arg speed_scale)"/>
+    <param name="allowed_computation_time" value="$(arg allowed_computation_time)"/>
+    <param name="desired_trajectory_time" value="$(arg desired_trajectory_time)"/>
+    <param name="maximum_execution_time" value="$(arg maximum_execution_time)"/>
+    <param name="random_seed" value="$(arg random_seed)"/>
+  </node>
+</launch>

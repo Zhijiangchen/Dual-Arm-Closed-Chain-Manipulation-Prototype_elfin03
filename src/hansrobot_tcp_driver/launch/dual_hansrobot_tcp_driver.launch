@@ -1,0 +1,19 @@
+<launch>
+  <arg name="config_file" default="$(find hansrobot_tcp_driver)/config/dual_hansrobot_tcp_driver.yaml"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <arg name="velocity_scale" default="1.0"/>
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <node name="dual_hansrobot_tcp_driver"
+        pkg="hansrobot_tcp_driver"
+        type="dual_hansrobot_tcp_driver.py"
+        output="screen">
+    <rosparam file="$(arg config_file)" command="load"/>
+    <param name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <param name="driver/auto_startup" value="$(arg auto_startup)"/>
+    <param name="driver/velocity_scale" value="$(arg velocity_scale)"/>
+    <param name="driver/left/robot_ip" value="$(arg left_robot_ip)"/>
+    <param name="driver/right/robot_ip" value="$(arg right_robot_ip)"/>
+  </node>
+</launch>

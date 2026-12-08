@@ -1,0 +1,30 @@
+<launch>
+  <arg name="left_port" default="/dev/hps_ft_left"/>
+  <arg name="right_port" default="/dev/hps_ft_right"/>
+  <arg name="show_plot" default="true"/>
+  <arg name="window_seconds" default="60.0"/>
+  <arg name="output_directory" default="/root/dual_elfin03_outputs"/>
+
+  <include file="$(find dual_elfin03_adaptive_compliance)/launch/hps_ft060e_serial.launch">
+    <arg name="left_port" value="$(arg left_port)"/>
+    <arg name="right_port" value="$(arg right_port)"/>
+    <arg name="left_output_topic" value="/hps_ft060/left/wrench"/>
+    <arg name="right_output_topic" value="/hps_ft060/right/wrench"/>
+  </include>
+
+  <include file="$(find dual_elfin03_adaptive_compliance)/launch/adaptive_compliance.launch">
+    <arg name="left_input_topic" value="/hps_ft060/left/wrench"/>
+    <arg name="right_input_topic" value="/hps_ft060/right/wrench"/>
+    <arg name="use_hps_processor" value="true"/>
+  </include>
+
+  <node pkg="dual_elfin03_adaptive_compliance"
+        type="hps_ft060e_test_coordinator.py"
+        name="hps_ft060e_test_coordinator" output="screen" required="true"/>
+
+  <include file="$(find dual_elfin03_adaptive_compliance)/launch/ft_mode_realtime_plot.launch">
+    <arg name="show_plot" value="$(arg show_plot)"/>
+    <arg name="window_seconds" value="$(arg window_seconds)"/>
+    <arg name="output_directory" value="$(arg output_directory)"/>
+  </include>
+</launch>

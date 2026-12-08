@@ -1,0 +1,24 @@
+<launch>
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <arg name="velocity_scale" default="1.0"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <arg name="joint_state_timeout" default="0.5"/>
+  <arg name="publish_planned_trajectory" default="true"/>
+
+  <!-- Real TCP execution consumes the planner's q/dq reference directly.
+       The computed-torque node remains exclusive to the MuJoCo path. -->
+  <include file="$(find dual_elfin03_bringup)/launch/planning.launch">
+    <arg name="use_joint_state_publisher" value="false"/>
+    <arg name="joint_state_timeout" value="$(arg joint_state_timeout)"/>
+    <arg name="publish_planned_trajectory" value="$(arg publish_planned_trajectory)"/>
+  </include>
+  <include file="$(find hansrobot_tcp_driver)/launch/dual_hansrobot_tcp_driver.launch">
+    <arg name="left_robot_ip" value="$(arg left_robot_ip)"/>
+    <arg name="right_robot_ip" value="$(arg right_robot_ip)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="auto_startup" value="$(arg auto_startup)"/>
+  </include>
+</launch>

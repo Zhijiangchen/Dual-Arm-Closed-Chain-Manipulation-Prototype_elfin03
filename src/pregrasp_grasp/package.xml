@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>pregrasp_grasp</name>
+  <version>0.1.0</version>
+  <description>MATLAB-equivalent dual Elfin03 pregrasp-to-grasp planning and ROS integration.</description>
+  <maintainer email="liucong.cdhaw@gmail.com">pepper_harvest_project</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <!-- Used both while configuring generated messages and by the runtime
+       Action server, so this must be a combined build/export/run dependency. -->
+  <depend>dual_elfin03_msgs</depend>
+  <depend>actionlib</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <exec_depend>dual_elfin03_planner</exec_depend>
+  <exec_depend>python-numpy</exec_depend>
+  <exec_depend>python-scipy</exec_depend>
+  <export/>
+</package>

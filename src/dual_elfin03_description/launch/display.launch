@@ -1,0 +1,16 @@
+<launch>
+
+  <arg name="gui" default="true" />
+
+  <!-- 唯一运行模型：用户确认的 12-DOF 双 Elfin03 URDF。 -->
+  <param name="robot_description" textfile="$(find dual_elfin03_description)/urdf/dual_arm_elfin3.urdf" />
+  
+  <param name="use_gui" value="$(arg gui)" />
+  
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+  
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="state_publisher" />
+  
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(find dual_elfin03_description)/urdf.rviz" />
+  
+</launch>

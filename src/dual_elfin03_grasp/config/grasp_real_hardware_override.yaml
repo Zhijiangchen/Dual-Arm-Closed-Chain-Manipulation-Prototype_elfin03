@@ -1,0 +1,66 @@
+# Real Elfin03 position-ServoJ boundary only.
+#
+# The MATLAB/MuJoCo parameters remain authoritative in grasp.yaml.  The real
+# controller adds ServoJ lookahead plus TCP sampling delay.  The 2026-09-27
+# record shows that the former one-second settling freeze generated a 1.001 Hz
+# relay cycle which is absent from the MATLAB controller.  Keep the MATLAB
+# adaptive law and use only a continuous near-target velocity envelope.
+grasp_control:
+  # HPS processing is already valid at this point.  Three 250 Hz samples are
+  # sufficient; the former 50 ms dwell allowed the 50 Hz position servo to
+  # continue penetrating the object after the first valid contact sample.
+  contact_confirm_time: 0.012  # MATLAB 0.05 s -> 3 real 250 Hz samples.
+  force_ramp_duration: 6.0     # MATLAB 3.0 s -> slower physical contact ramp.
+  # MATLAB faults immediately if contact is lost during force ramp.  The real
+  # elastic contact plus 50 Hz ServoJ feedback needs this bounded debounce.
+  force_contact_recovery_time: 0.50
+  # MATLAB ends search from its commanded quintic time.  On hardware also
+  # require the uncontacted measured TCP to be within 1 mm of that endpoint.
+  search_completion_position_tolerance: 0.001
+  execution_timing:
+    # Stage 1 may use the launch velocity_scale.  Stage 2 is the physical
+    # contact approach and is independently capped to prevent impact loading.
+    contact_approach_velocity_scale_max: 0.10  # MATLAB/MuJoCo 1.0.
+  admittance:
+    force_rate_gain: 0.5       # MATLAB 1.5 s; delayed real force derivative.
+    force_rate_cutoff_hz: 1.0  # MATLAB 5 Hz; measured real ServoJ relay band.
+    # The 2026-10-09 06:10 hardware trace identified about 2574 N/m contact
+    # stiffness and saturated at 5.5 mm with only 15 N.  Reaching 25 N from
+    # the measured 0.83 N preload requires about 9.4 mm.  Allow 12 mm total
+    # relative closure (about 6 mm per arm) on hardware; MATLAB/MuJoCo retain
+    # their original delta_max=5 mm.
+    delta_max: 0.012
+    # The 07:06 trace reached +/-5...6 N during moving segments while the
+    # correction peaked at only 0.278 mm/s.  Restore MATLAB's 0.45 mm/s bound;
+    # this is still limited by the continuous real-hardware gain below.
+    delta_velocity_max: 0.00045
+    settling_force_band: 0.5     # Must equal grasp_control.force_tolerance.
+    # The 08:13 trace showed that 87.9% of the remaining force-error variance
+    # was a sub-1-Hz trend and that this envelope limited 95.6% of active
+    # correction samples.  Increase the slope by 50% for 2--3 N transport
+    # disturbances while retaining the existing 0.45 mm/s hard velocity bound.
+    settling_velocity_gain: 1.5e-4  # MATLAB base 0; real ServoJ adaptation.
+    # Zero disables the non-MATLAB freeze/relay.  A nonzero value repeatedly
+    # stopped correction at F_tol and released it after exactly that duration.
+    settling_hold_duration: 0.0
+  adaptive:
+    update_decimation: 25  # MATLAB 5 (50 Hz) -> real 10 Hz identification.
+    damping_ratio: 2.0         # MATLAB 1.2; physical delay damping margin.
+    parameter_filter_gain: 0.01  # MATLAB 0.03; slower real estimate update.
+
+# The Simulink/MuJoCo plant closes an acceleration-level loop at 1 kHz.  The
+# physical Elfin3 boundary is a delayed 50 Hz position ServoJ stream.  Preserve
+# the same hierarchical relative/absolute closed-chain equations, reference,
+# selection and direct state-7 switch, but keep their bandwidth below the real
+# position interface.  Repeating four 1 ms integrations against one held
+# hardware sample is not a physical plant update and created the measured
+# growing transport oscillation.
+closed_chain_transport:
+  # Stop on loss of translation-only tracking; never keep streaming a clipped wrist.
+  maximum_orientation_drift_degrees: 5.0
+  stop_on_joint_limit: true
+  plant_period: 0.004
+  relative_natural_frequency: [2, 2, 2, 1, 1, 1]
+  absolute_natural_frequency: [1.5, 1.5, 1.5, 1, 1, 1]
+  jdot_filter_cutoff_hz: 2.0
+  relative_acceleration_filter_cutoff_hz: 2.0

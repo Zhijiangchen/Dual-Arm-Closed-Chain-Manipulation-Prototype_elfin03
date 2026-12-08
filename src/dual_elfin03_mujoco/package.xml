@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dual_elfin03_mujoco</name>
+  <version>0.1.0</version>
+  <description>MuJoCo plant and viewer bridge for the dual Elfin03 planner and computed-torque controller.</description>
+  <maintainer email="maintainer@example.com">dual-arm-team</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>actionlib</depend>
+  <depend>dual_elfin03_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>rosgraph_msgs</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>dual_elfin03_description</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+</package>

@@ -1,0 +1,18 @@
+<launch>
+  <arg name="pose_file"/>
+  <arg name="left_handeye"/>
+  <arg name="right_handeye"/>
+  <arg name="visual_config" default="$(find rrt_visual_grasp)/config/visual_grasp.yaml"/>
+  <arg name="planner_config" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="stage_config" default="$(find pregrasp_grasp)/config/pregrasp_grasp.yaml"/>
+  <arg name="urdf_path" default="$(find dual_elfin03_description)/urdf/dual_arm_elfin3.urdf"/>
+  <node pkg="rrt_visual_grasp" type="visual_grasp_node.py" name="visual_grasp_node" output="screen" required="true">
+    <rosparam command="load" file="$(arg visual_config)"/>
+    <param name="pose_file" value="$(arg pose_file)"/>
+    <param name="left_handeye" value="$(arg left_handeye)"/>
+    <param name="right_handeye" value="$(arg right_handeye)"/>
+    <param name="planner_config" value="$(arg planner_config)"/>
+    <param name="stage_config" value="$(arg stage_config)"/>
+    <param name="urdf_path" value="$(arg urdf_path)"/>
+  </node>
+</launch>

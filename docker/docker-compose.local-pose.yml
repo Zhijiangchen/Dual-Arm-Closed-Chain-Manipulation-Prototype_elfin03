@@ -1,0 +1,24 @@
+services:
+  vision:
+    network_mode: host
+  local_pose:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.foundationpose
+    image: dual-elfin03-foundationpose:cuda124
+    network_mode: host
+    init: true
+    environment:
+      FOUNDATIONPOSE_BATCH_SIZE: ${FOUNDATIONPOSE_BATCH_SIZE:-16}
+    volumes:
+      - ${BOX6D_PATH:?Set BOX6D_PATH to the local box6d directory}:/mnt/box6d:rw
+      - foundationpose_env:/opt/foundationpose_env
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+volumes:
+  foundationpose_env:

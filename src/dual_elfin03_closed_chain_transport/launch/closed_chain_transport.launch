@@ -1,0 +1,6 @@
+<launch>
+  <!-- The numerical subsystem is executed inside the unified grasp controller
+       so q/dq/ddq and force-admittance states cross state 7 without a jump. -->
+  <arg name="config_file" default="$(find dual_elfin03_closed_chain_transport)/config/closed_chain_transport.yaml"/>
+  <rosparam command="load" file="$(arg config_file)"/>
+</launch>

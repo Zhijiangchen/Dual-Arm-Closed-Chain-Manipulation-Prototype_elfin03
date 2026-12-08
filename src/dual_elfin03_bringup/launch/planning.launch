@@ -1,0 +1,16 @@
+<launch>
+  <arg name="config_yaml" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="use_joint_state_publisher" default="true"/>
+  <arg name="joint_state_timeout" default="0.5"/>
+  <arg name="publish_planned_trajectory" default="true"/>
+  <param name="robot_description" textfile="$(find dual_elfin03_description)/urdf/dual_arm_elfin3.urdf"/>
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher"/>
+  <node if="$(arg use_joint_state_publisher)" pkg="joint_state_publisher"
+        type="joint_state_publisher" name="joint_state_publisher"/>
+  <node pkg="dual_elfin03_planner" type="dual_world_target_action_server.py"
+        name="dual_world_target_planner" output="screen">
+    <param name="config_yaml" value="$(arg config_yaml)"/>
+    <param name="joint_state_timeout" value="$(arg joint_state_timeout)"/>
+    <param name="publish_trajectory_by_default" value="$(arg publish_planned_trajectory)"/>
+  </node>
+</launch>

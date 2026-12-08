@@ -1,0 +1,49 @@
+# Converted from init_elfin3_pd_gravity_mujoco.m and
+# Copy_of_elfin3_joint_control_torque model version 1.67.
+controller:
+  enabled: true
+  command_output_enabled: false
+  action_name: /dual_elfin03_computed_torque_controller/follow_joint_trajectory
+  # Existing planner output; both this topic and the action use one executor.
+  accept_planned_trajectory_topic: true
+  # Hold the latest measured pose with the same computed-torque law whenever
+  # no trajectory owns the controller (including simulator startup).
+  idle_hold_enabled: true
+  # Online q/dq/ddq wire used by the adaptive grasp layer.  A stale command
+  # automatically falls back to measured-pose hold.
+  accept_streaming_reference: true
+  streaming_reference_topic: /dual_elfin03_controller/streaming_reference
+  streaming_reference_timeout: 0.020
+  planned_trajectory_topic: /dual_elfin03_controller/command
+  joint_state_topic: /joint_states
+  torque_command_topic: /dual_elfin03/torque_command
+  control_period: 0.004
+  state_timeout: 0.100
+  final_hold_time: 2.0
+  start_position_warning_tolerance: 0.008726646259971648
+  reject_start_mismatch: false
+  goal_position_tolerance: 0.008726646259971648
+  goal_velocity_tolerance: 0.017453292519943295
+  joint_names:
+    [l_elfin_joint1, l_elfin_joint2, l_elfin_joint3,
+     l_elfin_joint4, l_elfin_joint5, l_elfin_joint6,
+     r_elfin_joint1, r_elfin_joint2, r_elfin_joint3,
+     r_elfin_joint4, r_elfin_joint5, r_elfin_joint6]
+  # Computed Torque gains. Do not multiply by Jeq.
+  wn:
+    [20.0, 20.0, 20.5, 22.8, 22.2, 22.2,
+     20.0, 20.0, 20.5, 22.8, 22.2, 22.2]
+  zeta:
+    [1.1, 1.1, 1.1, 1.1, 1.1, 1.1,
+     1.1, 1.1, 1.1, 1.1, 1.1, 1.1]
+  velocity_limits:
+    [2.983, 2.983, 2.983, 3.3155, 3.3155, 3.3155,
+     2.983, 2.983, 2.983, 3.3155, 3.3155, 3.3155]
+  torque_max:
+    [104.0, 104.0, 69.0, 69.0, 34.0, 34.0,
+     104.0, 104.0, 69.0, 69.0, 34.0, 34.0]
+  torque_min:
+    [-104.0, -104.0, -69.0, -69.0, -34.0, -34.0,
+     -104.0, -104.0, -69.0, -69.0, -34.0, -34.0]
+  planner_config_file: ""
+  urdf_file: ""

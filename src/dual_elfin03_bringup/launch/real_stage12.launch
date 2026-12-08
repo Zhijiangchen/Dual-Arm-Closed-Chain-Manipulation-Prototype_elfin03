@@ -1,0 +1,32 @@
+<launch>
+  <!-- Primary online entry; the real start state always comes from /joint_states. -->
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <arg name="velocity_scale" default="0.10"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <arg name="left_target_xyz" default="[-0.125, 0.0, 0.065]"/>
+  <arg name="left_target_rpy_degrees" default="[0.0, 90.0, 0.0]"/>
+  <arg name="right_target_xyz" default="[0.125, 0.0, 0.065]"/>
+  <arg name="right_target_rpy_degrees" default="[0.0, -90.0, 0.0]"/>
+  <arg name="speed_scale" default="1.0"/>
+  <arg name="planning_timeout" default="600.0"/>
+  <include file="$(find dual_elfin03_bringup)/launch/real_tcp_planning_control.launch">
+    <arg name="left_robot_ip" value="$(arg left_robot_ip)"/>
+    <arg name="right_robot_ip" value="$(arg right_robot_ip)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="auto_startup" value="$(arg auto_startup)"/>
+    <arg name="publish_planned_trajectory" value="false"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/online_sequence.launch">
+    <arg name="sequence" value="stage12"/>
+    <arg name="left_target_xyz" value="$(arg left_target_xyz)"/>
+    <arg name="left_target_rpy_degrees" value="$(arg left_target_rpy_degrees)"/>
+    <arg name="right_target_xyz" value="$(arg right_target_xyz)"/>
+    <arg name="right_target_rpy_degrees" value="$(arg right_target_rpy_degrees)"/>
+    <arg name="speed_scale" value="$(arg speed_scale)"/>
+    <arg name="planning_timeout" value="$(arg planning_timeout)"/>
+    <arg name="wait_for_execution_complete" value="$(arg command_output_enabled)"/>
+  </include>
+</launch>

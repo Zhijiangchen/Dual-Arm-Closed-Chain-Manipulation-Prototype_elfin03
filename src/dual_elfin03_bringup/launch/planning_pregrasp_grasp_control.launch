@@ -1,0 +1,15 @@
+<launch>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="use_joint_state_publisher" default="true"/>
+  <arg name="reject_start_mismatch" default="false"/>
+  <arg name="joint_state_topic" default="/joint_states"/>
+  <arg name="torque_command_topic" default="/dual_arm_effort_controller/command"/>
+  <include file="$(find dual_elfin03_bringup)/launch/planning_control.launch">
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="use_joint_state_publisher" value="$(arg use_joint_state_publisher)"/>
+    <arg name="reject_start_mismatch" value="$(arg reject_start_mismatch)"/>
+    <arg name="joint_state_topic" value="$(arg joint_state_topic)"/>
+    <arg name="torque_command_topic" value="$(arg torque_command_topic)"/>
+  </include>
+  <include file="$(find pregrasp_grasp)/launch/pregrasp_grasp.launch"/>
+</launch>

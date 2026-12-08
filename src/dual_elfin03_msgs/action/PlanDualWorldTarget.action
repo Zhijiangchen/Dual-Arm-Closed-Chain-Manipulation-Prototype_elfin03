@@ -1,0 +1,24 @@
+# Simultaneous dual-arm world-frame TCP planning request.
+sensor_msgs/JointState start_state
+geometry_msgs/PoseStamped left_target_pose
+geometry_msgs/PoseStamped right_target_pose
+float64 allowed_computation_time
+float64 desired_trajectory_time
+float64 maximum_execution_time
+float64 speed_scale
+uint32 random_seed
+---
+bool success
+int32 error_code
+string message
+trajectory_msgs/JointTrajectory trajectory
+sensor_msgs/JointState selected_goal_state
+geometry_msgs/PoseStamped achieved_left_pose
+geometry_msgs/PoseStamped achieved_right_pose
+float64 computation_time
+string ik_reason
+string trajectory_reason
+---
+string stage
+float32 progress
+string detail

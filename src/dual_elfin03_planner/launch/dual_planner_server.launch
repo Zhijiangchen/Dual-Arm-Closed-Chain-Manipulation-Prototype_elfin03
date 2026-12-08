@@ -1,0 +1,14 @@
+<launch>
+  <arg name="config_yaml" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="joint_states_topic" default="/joint_states"/>
+  <arg name="trajectory_topic" default="/dual_elfin03_controller/command"/>
+  <arg name="publish_planned_trajectory" default="true"/>
+  <node pkg="dual_elfin03_planner" type="dual_world_target_action_server.py"
+        name="dual_world_target_planner" output="screen" required="true">
+    <param name="config_yaml" value="$(arg config_yaml)"/>
+    <param name="joint_states_topic" value="$(arg joint_states_topic)"/>
+    <param name="trajectory_topic" value="$(arg trajectory_topic)"/>
+    <param name="action_name" value="plan_dual_world_targets"/>
+    <param name="publish_trajectory_by_default" value="$(arg publish_planned_trajectory)"/>
+  </node>
+</launch>

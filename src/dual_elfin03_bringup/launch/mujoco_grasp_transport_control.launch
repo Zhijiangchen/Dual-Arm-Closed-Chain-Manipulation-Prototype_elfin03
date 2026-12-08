@@ -1,0 +1,25 @@
+<launch>
+  <arg name="model_xml" default="$(find dual_elfin03_description)/mujoco/dual_arm_elfin3_torque_grasp.xml"/>
+  <arg name="show_viewer" default="true"/>
+  <arg name="realtime_factor" default="1.0"/>
+  <arg name="auto_start" default="true"/>
+  <arg name="reference_source" default="mat_files"/>
+  <arg name="publish_planned_trajectory" default="true"/>
+  <arg name="initial_q" default="[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"/>
+  <arg name="show_runtime_plot" default="true"/>
+  <arg name="plot_output_directory" default="/root/dual_elfin03_outputs"/>
+  <arg name="transport_loop" default="false"/>
+  <include file="$(find dual_elfin03_bringup)/launch/mujoco_adaptive_grasp_control.launch">
+    <arg name="model_xml" value="$(arg model_xml)"/>
+    <arg name="show_viewer" value="$(arg show_viewer)"/>
+    <arg name="realtime_factor" value="$(arg realtime_factor)"/>
+    <arg name="auto_start" value="$(arg auto_start)"/>
+    <arg name="reference_source" value="$(arg reference_source)"/>
+    <arg name="publish_planned_trajectory" value="$(arg publish_planned_trajectory)"/>
+    <arg name="initial_q" value="$(arg initial_q)"/>
+    <arg name="transport_enabled" value="true"/>
+    <arg name="transport_loop" value="$(arg transport_loop)"/>
+    <arg name="show_runtime_plot" value="$(arg show_runtime_plot)"/>
+    <arg name="plot_output_directory" value="$(arg plot_output_directory)"/>
+  </include>
+</launch>

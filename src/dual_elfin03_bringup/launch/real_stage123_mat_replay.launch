@@ -1,0 +1,24 @@
+<launch>
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <arg name="velocity_scale" default="0.10"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <arg name="left_hps_wrench_topic" default="/hps_ft060/left/wrench"/>
+  <arg name="right_hps_wrench_topic" default="/hps_ft060/right/wrench"/>
+  <arg name="show_runtime_plot" default="true"/>
+  <arg name="plot_output_directory" default="/root/dual_elfin03_outputs"/>
+  <include file="$(find dual_elfin03_bringup)/launch/real_adaptive_grasp_control.launch">
+    <arg name="left_robot_ip" value="$(arg left_robot_ip)"/>
+    <arg name="right_robot_ip" value="$(arg right_robot_ip)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="auto_startup" value="$(arg auto_startup)"/>
+    <arg name="auto_start_grasp" value="true"/>
+    <arg name="transport_enabled" value="false"/>
+    <arg name="left_hps_wrench_topic" value="$(arg left_hps_wrench_topic)"/>
+    <arg name="right_hps_wrench_topic" value="$(arg right_hps_wrench_topic)"/>
+    <arg name="show_runtime_plot" value="$(arg show_runtime_plot)"/>
+    <arg name="plot_output_directory" value="$(arg plot_output_directory)"/>
+  </include>
+</launch>

@@ -1,0 +1,8 @@
+# HPS-FT060E USB adapters expose the same 1a86 identity and no unique serial.
+# Bind by the confirmed physical USB topology instead:
+# ttyUSB numbers are intentionally not part of this contract: Linux may swap
+# them after every boot or reconnect.
+#   left sensor  -> USB path 3-2
+#   right sensor -> USB path 5-2
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", KERNELS=="3-2", ATTRS{idVendor}=="1a86", SYMLINK+="hps_ft_left", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", KERNELS=="5-2", ATTRS{idVendor}=="1a86", SYMLINK+="hps_ft_right", GROUP="dialout", MODE="0660"

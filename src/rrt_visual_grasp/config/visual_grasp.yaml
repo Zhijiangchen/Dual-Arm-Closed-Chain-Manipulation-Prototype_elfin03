@@ -1,0 +1,30 @@
+# Vision ONLY: grasp X=width131, Y=depth124, Z=height151 mm.
+# Manual planning retains its separate 130 mm cube configuration.
+# Rotation is in semantic object axes; translation is relative to geometric center.
+# TCP +Z points inward. Disable tcp_offsets_from_center for literal CAD-origin poses.
+tcp_offsets_from_center: true
+# In this installation camera/object +X points toward world -X (left robot).
+# Assign complete contact frames, not transformed targets from the other arm.
+object_to_left_tcp: [[0, 0, -1, 0.0655], [0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1]]
+object_to_right_tcp: [[0, 0, 1, -0.0655], [0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 0, 1]]
+object_size: [0.131, 0.124, 0.151]
+object_center_cad: [0, 0, 0.0755]
+object_frame_id: box3_geometric_131_front_v1
+# Original CAD extents are [131,124,151] mm. User presents the 131x151 face.
+# This grasp frame differs from the old printed-front semantic frame.
+# p_cad = T_cad_object * p_object.
+T_cad_object: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+cuboid_symmetry: true
+# Camera optical axes: X right, Y down, Z away. Object +Z up, +Y away.
+# Geometric convention only; does not recognize a specific printed face.
+reference_camera_object_rotation: [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
+window_seconds: 20.0
+sampling_max_attempts: 3  # Total fresh windows per service call, including the first.
+pause_capture_after_sample: true
+minimum_samples: 5
+max_age: 5.0
+# User-approved tolerance for dual-calibration disagreement (not absolute accuracy).
+handeye_agreement_m: 0.06
+handeye_agreement_degrees: 10.0
+maximum_position_spread_m: 0.03
+maximum_rotation_spread_degrees: 10.0

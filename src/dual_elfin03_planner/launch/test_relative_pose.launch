@@ -1,0 +1,12 @@
+<launch>
+  <!-- MATLAB test_relative_pose.m 的 ROS 可执行入口。 -->
+  <arg name="config_file" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="urdf_file" default=""/>
+  <node pkg="dual_elfin03_planner"
+        type="test_relative_pose.py"
+        name="test_relative_pose"
+        output="screen">
+    <param name="config_file" value="$(arg config_file)"/>
+    <param name="urdf_file" value="$(arg urdf_file)"/>
+  </node>
+</launch>

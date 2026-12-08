@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dual_elfin03_bringup</name><version>0.1.0</version>
+  <description>Launch and configuration integration for the dual Elfin03 system.</description>
+  <maintainer email="maintainer@example.com">dual-arm-team</maintainer><license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>dual_elfin03_description</exec_depend><exec_depend>dual_elfin03_planner</exec_depend>
+  <exec_depend>dual_elfin03_trajectory_control</exec_depend>
+  <exec_depend>dual_elfin03_mujoco</exec_depend>
+  <exec_depend>dual_elfin03_adaptive_compliance</exec_depend>
+  <exec_depend>dual_elfin03_closed_chain_transport</exec_depend>
+  <exec_depend>dual_elfin03_grasp</exec_depend>
+  <exec_depend>dual_elfin03_hybrid_force_position</exec_depend>
+  <exec_depend>pregrasp_grasp</exec_depend>
+  <exec_depend>hansrobot_tcp_driver</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend><exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>rrt_visual_grasp</exec_depend>
+</package>

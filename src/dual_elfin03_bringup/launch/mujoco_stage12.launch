@@ -1,0 +1,30 @@
+<launch>
+  <!-- Primary online entry: measured Initial -> planned PreGrasp -> planned Grasp. -->
+  <arg name="model_xml" default="$(find dual_elfin03_description)/mujoco/dual_arm_elfin3_torque_grasp.xml"/>
+  <arg name="show_viewer" default="true"/>
+  <arg name="realtime_factor" default="1.0"/>
+  <arg name="initial_q" default="[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"/>
+  <arg name="left_target_xyz" default="[-0.125, 0.0, 0.065]"/>
+  <arg name="left_target_rpy_degrees" default="[0.0, 90.0, 0.0]"/>
+  <arg name="right_target_xyz" default="[0.125, 0.0, 0.065]"/>
+  <arg name="right_target_rpy_degrees" default="[0.0, -90.0, 0.0]"/>
+  <arg name="speed_scale" default="1.0"/>
+  <arg name="planning_timeout" default="600.0"/>
+  <include file="$(find dual_elfin03_bringup)/launch/mujoco_planning_control.launch">
+    <arg name="model_xml" value="$(arg model_xml)"/>
+    <arg name="show_viewer" value="$(arg show_viewer)"/>
+    <arg name="realtime_factor" value="$(arg realtime_factor)"/>
+    <arg name="initial_q" value="$(arg initial_q)"/>
+    <arg name="run_single_target_test" value="false"/>
+    <arg name="publish_planned_trajectory" value="false"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/online_sequence.launch">
+    <arg name="sequence" value="stage12"/>
+    <arg name="left_target_xyz" value="$(arg left_target_xyz)"/>
+    <arg name="left_target_rpy_degrees" value="$(arg left_target_rpy_degrees)"/>
+    <arg name="right_target_xyz" value="$(arg right_target_xyz)"/>
+    <arg name="right_target_rpy_degrees" value="$(arg right_target_rpy_degrees)"/>
+    <arg name="speed_scale" value="$(arg speed_scale)"/>
+    <arg name="planning_timeout" value="$(arg planning_timeout)"/>
+  </include>
+</launch>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dual_elfin03_adaptive_compliance</name>
+  <version>0.1.0</version>
+  <description>Simulink-equivalent dual Elfin03 FT processing and adaptive admittance grasp core.</description>
+  <maintainer email="liucong.cdhaw@gmail.com">pepper_harvest_project</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>geometry_msgs</depend>
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>python-numpy</exec_depend>
+  <exec_depend>python-matplotlib</exec_depend>
+  <exec_depend>python-scipy</exec_depend>
+  <exec_depend>python-serial</exec_depend>
+  <export/>
+</package>

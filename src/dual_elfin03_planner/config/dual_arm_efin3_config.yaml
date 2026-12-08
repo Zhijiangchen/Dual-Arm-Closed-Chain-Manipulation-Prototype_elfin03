@@ -1,0 +1,583 @@
+# DUAL_ARM_EFIN3_CONFIG Dual-Elfin3 双臂开链路径规划配置
+# 源文件：dual_arm_efin3_config.m；默认配置；单位 rad / rad/s / rad/s^2 / m / s。
+# 本文件是数据。URDF加载、关节映射、运行时位姿变换、派生量与 validateConfig
+# 由 dual_arm_efin3_config.py 执行；不得将 robot 对象或函数写进 YAML。
+# 原 MATLAB 的 leftJointIndices=1:6、rightJointIndices=7:12，
+# 这里换为 Python 零基索引 0:5、6:11，保持索引的实际关节完全一致。
+# 原 MATLAB 的空0x12 guideConfigurations 在 Python loader 中显式 reshape(0,12)。
+# 原 cfg.robot.DataFormat / Gravity 在 YAML robot 映射中仅作为加载设置。
+# 原 MATLAB 的模型根、URDF装配位姿与 Frame 数据在运行时由 Pinocchio 计算。
+# 注意：原文件的障碍物名字确实含有反斜杠，如 left\_box，未擅自改写。
+# 注意：原文件中 forbidden_area 的 xyz 算式结果是 [+0.68,0,1.0]，按原式保留。
+# 注意：原文件 certifiedConnectedTcpMin[1] = 0.075 > Max[1] = 0.065，原样保留。
+# 输入：mountingMode : "pedestal" 或 "table"
+mountingMode: table
+# 输入：整个双臂组件相对 URDF world 的附加平移 [x y z]
+baseXYZWorld: [0.0, 0.0, 0.0]
+# 输入：整个双臂组件相对 URDF world 的附加 RPY [r p y]
+baseRPYWorld: [0.0, 0.0, 0.0]
+version: dual_elfin3_12dof_ft_tcp_v1
+# % =========================================================
+# 2. 坐标系和刚体名称
+# % =========================================================
+# rigidBodyTree 真正根坐标系
+worldName: world
+# 兼容旧代码：这里的 baseName 只是 world 的别名，
+# world 不是 robot.BodyNames 中的普通刚体，不能 getBody(robot,"world")。
+baseName: world
+bodyBaseName: world
+# 左右安装坐标系（world 的固定子节点）
+leftBaseName: l_elfin_base_link
+rightBaseName: r_elfin_base_link
+baseNames: [l_elfin_base_link, r_elfin_base_link]
+# 真正带底座 mesh/collision 的刚体
+leftBaseBodyName: l_elfin_base
+rightBaseBodyName: r_elfin_base
+baseBodyNames: [l_elfin_base, r_elfin_base]
+# 第 6 轴运动连杆
+leftLastMovingLinkName: l_elfin_link6
+rightLastMovingLinkName: r_elfin_link6
+# Elfin3 法兰坐标系。
+# FT 传感器正是挂在 l/r_elfin_end_link 后面，所以法兰不能再写 link6。
+leftFlangeName: l_elfin_end_link
+rightFlangeName: r_elfin_end_link
+# 六维力传感器
+leftFTName: l_ft_body
+rightFTName: r_ft_body
+# 等效接触板
+leftToolBodyName: gripper_body_l
+rightToolBodyName: gripper_body_r
+# TCP
+leftEEName: gripper_tcp_l
+rightEEName: gripper_tcp_r
+# 兼容只读取单个末端名称的旧显示函数：
+# 明确规定这些别名只对应左臂。
+flangeName: l_elfin_end_link
+eeName: gripper_tcp_l
+# % =========================================================
+# 3. 关节信息
+# % =========================================================
+nq: 12
+nqPerArm: 6
+# MATLAB cfg.leftJointIndices = 1:6；对应 Python 零基索引。
+leftJointIndices: [0, 1, 2, 3, 4, 5]
+# MATLAB cfg.rightJointIndices = 7:12；对应 Python 零基索引。
+rightJointIndices: [6, 7, 8, 9, 10, 11]
+# 必须与 URDF 中真实关节名完全一致：
+# l_elfin_joint1 ... l_elfin_joint6
+# r_elfin_joint1 ... r_elfin_joint6
+leftJointNames: [l_elfin_joint1, l_elfin_joint2, l_elfin_joint3, l_elfin_joint4, l_elfin_joint5, l_elfin_joint6]
+rightJointNames: [r_elfin_joint1, r_elfin_joint2, r_elfin_joint3, r_elfin_joint4, r_elfin_joint5, r_elfin_joint6]
+jointNames: [l_elfin_joint1, l_elfin_joint2, l_elfin_joint3, l_elfin_joint4, l_elfin_joint5, l_elfin_joint6, r_elfin_joint1, r_elfin_joint2, 
+      r_elfin_joint3, r_elfin_joint4, r_elfin_joint5, r_elfin_joint6]
+# % =========================================================
+# 4. 加载机器人模型
+# % =========================================================
+# 这里沿用你当前配置文件中的加载函数名 loadefin3robot()。
+# 如果你的实际加载函数仍叫 loadauborobot.m，
+# 只需要把下一行改成：cfg.robot = loadauborobot();
+# 运行时：loadefin3robot() 返回 Pinocchio RobotWrapper；这里仅存原数据格式和重力设置。
+robot:
+  DataFormat: row
+  Gravity: [0.0, 0.0, -9.81]
+# ROS/Pinocchio模型加载参数。实际加载统一由loadefin3robot.py完成；
+# 本段只提供URDF位置、TCP选择及碰撞模型加载选项。
+robotModel:
+  descriptionPackage: dual_elfin03_description
+  urdfRelativePath: urdf/dual_arm_elfin3.urdf
+  urdfPath: null
+  gripperLength: 0.08
+  gripperWidth: 0.04
+  gripperHeight: 0.03
+  gripperBodyFrameName: gripper_body_l
+  useUrdfTcpIfAvailable: true
+  addVirtualGripperIfMissing: false
+  loadVisualModel: true
+  loadCollisionModel: true
+  addAllCollisionPairs: true
+frames:
+# % =========================================================
+# 5. 整个双臂组件相对 world 的附加安装变换
+# % =========================================================
+  worldName: world
+# 输入：整个双臂组件相对 URDF world 的附加平移 [x y z]
+  baseXYZWorld: [0.0, 0.0, 0.0]
+# 输入：整个双臂组件相对 URDF world 的附加 RPY [r p y]
+  baseRPYWorld: [0.0, 0.0, 0.0]
+qMin: [-6.28, -6.28, -6.28, -6.28, -6.28, -6.28, -6.28, -6.28, -6.28, -6.28, -6.28, -6.28]
+qMax: [6.28, 6.28, 6.28, 6.28, 6.28, 6.28, 6.28, 6.28, 6.28, 6.28, 6.28, 6.28]
+qdMax: [1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57]
+tauMax: [104, 104, 69, 69, 34, 34, 104, 104, 69, 69, 34, 34]
+manufacturer:
+# 只保留能从当前 URDF 直接确定的机器人参数。
+# 旧 RM75 的 0.610 m reach、安装直径、重复定位精度等不能继续沿用。
+  model: Elfin3
+  jointLower: [-6.28, -6.28, -6.28, -6.28, -6.28, -6.28]
+  jointUpper: [6.28, 6.28, 6.28, 6.28, 6.28, 6.28]
+  jointVelocityMax: [1.57, 1.57, 1.57, 1.57, 1.57, 1.57]
+  jointEffortMax: [104, 104, 69, 69, 34, 34]
+# 与已验证的单臂Elfin3规划配置保持相同工作空间合同。
+# 有限值也供目标快速筛选和场景坐标轴范围计算使用。
+  maximumReach: 0.99
+  workspaceInnerCylinderDiameter: 0.29
+  workspaceInnerCylinderRadius: 0.145
+  mountingDiameter: .nan
+  repeatability: .nan
+  maximumToolSpeed: .nan
+# 为兼容旧工作空间显示接口，坐标系名称改成当前 Elfin3 名称。
+  leftWorkspaceCenterBody: l_elfin_link1
+  rightWorkspaceCenterBody: r_elfin_link1
+  workspaceCenterBodies: [l_elfin_link1, r_elfin_link1]
+# J1轴在安装基座坐标中沿局部+Z；link1自身含固定姿态旋转，
+# 不能用link1局部+Z代替排除圆柱轴。
+  leftWorkspaceAxisBody: l_elfin_base_link
+  rightWorkspaceAxisBody: r_elfin_base_link
+  workspaceAxisBodies: [l_elfin_base_link, r_elfin_base_link]
+  workspaceCenterBody: l_elfin_link1
+# % =========================================================
+# 8. 默认姿态与末端工具参数
+# % =========================================================
+qHome: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+qPlanningStart: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+# 当前 URDF：
+
+# elfin_end_link
+# -> FT measurement frame : +14.5 mm
+# -> contact plate center : 再 +17.5 mm
+# -> TCP                  : 再 +3.5 mm
+
+# 所以 flange(elFin_end_link) -> TCP = 35.5 mm。
+toolLength: 0.035500000000000004
+toolGeometry:
+  ftRadius: 0.039
+  ftLength: 0.0285
+  plateSize: [0.077, 0.077, 0.007]
+toolCollision: {length: 0.035500000000000004, radius: 0.05444722215136416}
+# % 9. 规划关节位置限制
+positionSafetyMargin: [0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 
+      0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 0.08726646259971647, 
+      0.08726646259971647]
+qPlanMin: [-6.192733537400284, -6.192733537400284, -6.192733537400284, -6.192733537400284, -6.192733537400284, -6.192733537400284, 
+      -6.192733537400284, -6.192733537400284, -6.192733537400284, -6.192733537400284, -6.192733537400284, -6.192733537400284]
+qPlanMax: [6.192733537400284, 6.192733537400284, 6.192733537400284, 6.192733537400284, 6.192733537400284, 6.192733537400284, 
+      6.192733537400284, 6.192733537400284, 6.192733537400284, 6.192733537400284, 6.192733537400284, 6.192733537400284]
+# % 10. 规划速度限制
+# Keep a 40% margin below the manufacturer joint-speed limits.  The old
+# 30% setting made valid paths fail the independent 8 s TOPP-RA contract.
+velocitySafetyFactor: 0.6
+qdPlanMax: [0.942, 0.942, 0.942, 0.942, 0.942, 0.942, 0.942, 0.942, 0.942, 0.942, 0.942, 0.942]
+# % 11. 控制和轨迹参数
+controlPeriod: 0.01
+velocityRampTime: 0.5
+qddSoftMax: [1.884, 1.884, 1.884, 1.884, 1.884, 1.884, 1.884, 1.884, 1.884, 1.884, 1.884, 1.884]
+# % 12. 数值容差
+# 以下是最终验收容差，不用放宽它们来掩盖不可达或碰撞。
+positionTolerance: 0.001
+orientationTolerance: 0.017453292519943295
+jointTolerance: 0.0017453292519943296
+planning: {totalTime: 340.0, reserveTime: 1.0, ikTime: 2.0, rrtTime: 60.0, postProcessTime: 278.0, minimumTrajectoryPlanningBudget: 2.0, 
+    quickProbeTimePerGoal: 1.25, retryBestGoalWithRemainingTime: false}
+ik:
+# % 14. 碰撞约束多分支IK参数
+# 先求原始目标姿态的主要分支，再搜索局部接近轴偏转与局部Z轴
+# 滚转。maxAttempts限制“种子-姿态”组合总数。
+  maxSeedConfigurations: 192
+  maxAttempts: 192
+  exactPoseSeedCount: 192
+  randomSeed: 1
+  useLowDiscrepancySeeds: true
+# 当前 Dual-Elfin3 为两台六轴机械臂，共12维联合规划。
+# 原 AUBO 解析IK函数与当前 Elfin3 几何参数不同，因此不能直接复用；
+# 当前目录没有与Dual-Elfin3几何匹配的闭式IK，使用数值IK。
+  useAnalyticalIK: false
+  analyticalFunctionName: ''
+  analyticalTimeFraction: 0.75
+  analyticalMaximumTargetVariants: 256
+  analyticalMaximumSolutionsPerVariant: 8
+  numericReserveTime: 0.75
+  exactDuplicateTolerance: 1.0e-07
+# Strict pose contract: do not replace the requested TCP orientation with
+# an equivalent tool-roll variant.
+  allowEquivalentToolRoll: false
+  localToolRollCandidates: 0
+# “位置覆盖模式”：原始目标姿态始终排在第一位；若该接近轴使腕部
+# 或前臂与环境碰撞，再尝试改变TCP局部+Z接近轴。每一行是
+# [绕局部Y偏转, 绕偏转后局部X俯仰]，单位rad。局部Z滚转仍作为
+# 最后一层等效自由度。该模式不改变目标位置，也不放宽位姿误差。
+# Strict pose contract: solve only the requested approach orientation.
+  allowAdaptiveApproach: false
+  localApproachTiltPairs:
+    - [0.0, 0.0]
+  weights: [1, 1, 1, 3, 3, 3]
+# Pepper targets are position-primary: when all sampled approach
+# orientations end in collision, reserve a short final solve in which the
+# TCP orientation is free.  The achieved FK orientation becomes the
+# selected target orientation and is still tracked to the normal 1 deg
+# tolerance by the returned joint goal.
+  allowPositionOnlyFallback: false
+# 辣椒抓取允许腕部自适应定向。即使固定名义姿态已有远侧IK解，
+# 仍在尾部预算补充位置优先候选，避免后方禁区把该关节分支与起点隔断。
+  alwaysAugmentPositionOnly: false
+  positionOnlyReserveTime: 1.5
+  positionOnlyWeights: [0, 0, 0, 3, 3, 3]
+# v17的423次实际求解最大仅70次迭代。把单个坏种子的硬上限收紧到90，
+# 避免极少数病态初值独占4 s预算，同时仍保留20次迭代余量。
+# 双臂一次联合求解包含12个变量和两个末端位姿约束。
+# 保留150次迭代上限以覆盖联合数值IK收敛。
+  maxIterations: 150
+  solutionTolerance: 1.0e-06
+  allowRandomRestart: false
+# 当前严格目标只产生一个唯一碰撞有效分支；首个有效解已通过位姿、
+# 关节限位和完整碰撞检查，继续枚举只会重复同一目标并挤占RRT预算。
+  returnFirstValid: true
+  positionTolerance: 0.001
+  orientationTolerance: 0.017453292519943295
+  jointTolerance: 0.0017453292519943296
+  deduplicationTolerance: 0.03490658503988659
+  maxGoalCandidates: 16
+  score: {jointDistance: 1.0, jointLimit: 0.25, poseResidual: 0.001, orientationDeviation: 0.08}
+# 仅用于排序和诊断，不删除唯一可行的远分支。第一关节最短变化
+# 小于该阈值的候选优先进入目标森林。
+  preferredBaseBranchChange: 1.7453292519943295
+  tryDirectConnection: true
+  directConnectionTimePerGoal: 0.2
+# MATLAB numerical IK is replaced only at this solver boundary by Pinocchio.
+# These are numerical implementation parameters, kept in YAML with all other
+# tunable parameters; they do not change the target generation/search logic.
+  pinocchioDamping: 1.0e-06
+  pinocchioIntegrationStep: 0.2
+  pinocchioMaximumVelocityNorm: 1.0
+  pinocchioStagnationTolerance: 1.0e-10
+  pinocchioStagnationIterations: 10
+rrt:
+# % 15. RRT-Connect搜索参数
+# 迭代数只是保险上限；真正停止条件是共享绝对时间预算。
+  maxIterations: 30000
+  timeBudget: 60.0
+  randomSeed: 1
+# Independent full-space RRT-Connect portfolio.  The process pool is
+# warmed once by prepare_rrt_parallel_pool before online planning; a cold
+# or unavailable pool falls back to the same single in-house planner.
+  useParallelPortfolio: false
+  portfolioWorkerCount: 4
+  portfolioSeedStride: 1009
+# Reserve the tail of the RRT budget for cross-worker forest stitching.
+# Candidate intermediate states are accepted RRT nodes, not prescribed
+# joint waypoints.
+  portfolioFusionTime: 0.0
+  portfolioFusionCandidateCount: 64
+# 搜索使用3°边采样提高速度，候选路径随后必须用1°严格复检。
+  searchResolutionScale: 6.0
+  maximumSearchJointStep: 0.10471975511965978
+# distanceWeight=1./jointRange.^2时，extendStep为归一化加权距离。
+  extendStep: 0.12
+  adaptivePartialExtension: true
+# Search edges are sampled at at most 3 deg per joint.  The former
+# automatic value used half of the coarse normalized validation step
+# (0.0225), so a collision-free prefix one or two samples long was thrown
+# away even though it was well separated from the parent node.  Match the
+# acceptance threshold to the node de-duplication scale instead.
+  minimumPartialProgress: 0.004
+  adaptiveStepReduction: 0.65
+  minimumAdaptiveStep: 0.02
+# 动态目标偏置：搜索初期保留覆盖率，后期逐步增强对侧根节点吸引。
+  goalBias: 0.05
+  maximumGoalBias: 0.12
+# 已验证的经验中间构型只作为采样引导；若当前环境中无效，规划器忽略。
+# v10中的单个人工引导构型在当前障碍环境中无效，日志中guide=0。
+# v12不再为它预留采样概率，改由多目标森林和碰撞边界逃逸承担引导。
+# MATLAB zeros(0,cfg.nq)，Python loader 恢复为 shape=(0,12) 的浮点数组。
+  guideConfigurations: []
+  startRetractionOffsets:
+    - [0.2617993877991494, 0.0, 0.2617993877991494, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [0.2617993877991494, -0.2617993877991494, 0.2617993877991494, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [0.2617993877991494, -0.2617993877991494, 1.0471975511965976, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2617993877991494, 0.0, 0.2617993877991494, 0.0, 0.0, 0.0]
+    - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2617993877991494, -0.2617993877991494, 0.2617993877991494, 0.0, 0.0, 0.0]
+    - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2617993877991494, -0.2617993877991494, 1.0471975511965976, 0.0, 0.0, 0.0]
+  guideSampleRate: 0.1
+  oppositeTreeSampleRate: 0.08
+  repairSampleRate: 0.1
+# 在起终点连线周围的12维椭球走廊内采样；仍保留全局低差异样本，
+# 防止直线走廊被障碍完全阻断时失去全局绕行能力。
+  informedSampleRate: 0.08
+  informedCorridorRadius: 0.46
+# Local expansion around already certified tree nodes prevents the start
+# tree from repeatedly firing long edges through the same environment
+# obstacle.  The remaining samples retain global/goal/repair coverage.
+  localTreeSampleRate: 0.12
+  localTreeSampleRadius: 0.08
+  repairRadius: 0.08
+  repairQueueLimit: 48
+  repairsPerFailure: 4
+  useLowDiscrepancySampling: true
+  useMultiGoalForest: true
+# 保留字段供旧入口读取。v16不会启用遗漏运动连杆--base_link检查的
+# 单次combined search；严格双通道后端同时用于搜索和最终认证。
+# Search-only permissive single-pass backend.  Every returned cubic path
+# is still certified with the exact static dual-pass obstacle, so this can
+# only create rejected candidates, never an unsafe successful output.
+  useCombinedFastSearchCollision: true
+# Dynamic-domain RRT：碰撞边界节点只负责其附近的采样，避免其巨大
+# Voronoi区域持续吸收远处样本。半径采用归一化加权关节距离。
+# Keep the implementation for experiments, but the exact regression uses
+# failure penalties plus one-sided boundary repair. Dynamic-domain
+# rejection hid alternative expandable nodes in the supplied failures.
+  useDynamicDomain: true
+  dynamicDomainRadius: 0.28
+  dynamicDomainShrinkFactor: 0.82
+  minimumDynamicDomainRadius: 0.08
+# 经典bridge test：周期性选择两个邻近碰撞构型，若其中点无碰撞，
+# 则把中点作为窄通道样本。与“双侧安全点取平均”是不同机制。
+# The supplied runs accepted no true bridge while paying for additional
+# exact collision calls, so bridge-test is not in the default contract.
+  useBridgeTest: true
+  bridgeTestPeriod: 10
+  bridgeTestRadius: 0.1
+  bridgeTestAttempts: 1
+# Bridge Test先实际参与搜索；若连续24次没有产生一个自由中点，就把
+# 调用周期放大4倍。这样不会让低收益模块长期吞掉昂贵碰撞检查预算。
+  bridgeFailureCooldownThreshold: 24
+  bridgeCooldownMultiplier: 4
+# 多目标直连只用于快速探测，不允许每个IK根占用0.25 s。
+# The original planner always completed its start-goal edge test before
+# entering RRT.  A 20 ms deadline is shorter than a single MATLAB
+# rigid-body collision call on this model and incorrectly turns nearby,
+# directly reachable goals into timeouts.
+  directEdgeTimePerGoal: 1.0
+# Only the best-ranked roots receive the optional straight-line probe.
+# Every collision-free IK root remains in the goal forest.
+  maximumDirectGoalChecks: 4
+# Time-sliced greedy CONNECT: retain every accepted node, then yield to
+# tree swapping/sampling before an expensive local connection consumes
+# the complete online budget.
+  maximumConnectExtensionsPerSlice: 5
+  maximumConnectTimePerSlice: 0.12
+# 首次连接只证明存在可行路径，不代表已经连接到代价最小的IK分支。
+# 在同一双树中继续搜索一小段时间，以实际加权路径长度选择目标分支；
+# goalPreferenceWeight只作为路径代价接近时的终端关节距离次级判据。
+  solutionImprovementTime: 5.0
+  goalPreferenceWeight: 0.1
+# 在多条无碰路径之间除关节长度外，同时惩罚左右TCP绕行比。
+# 该项只改变可行解排序，不改变RRT扩展、碰撞判据或最终严格认证。
+  tcpPathCostWeight: 0.4
+# 所有无碰撞IK解从搜索开始就作为同一目标森林的根，共享完整RRT
+# 预算。不能先把75%%预算只分给前两个根；否则第一阶段一旦未连通，
+# 全目标森林只剩约25%%预算，而且第一阶段生长的树也不能被第二阶段
+# 复用。maxGoalCandidates当前为16，因此这里覆盖全部候选。
+  preferredGoalCandidateCount: 16
+# 保留该兼容字段；仅当调用者主动把preferredGoalCandidateCount调小
+# 时才启用分阶段搜索。
+  preferredGoalSearchFraction: 0.75
+  failurePenaltyDistance: 0.035
+  maximumFailurePenaltyCount: 16
+  duplicateNodeTolerance: 0.00375
+  maxGoalCandidates: 16
+  shareBudgetAcrossGoals: true
+  distanceWeight: [0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 
+        0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 0.006518913550113377, 
+        0.006518913550113377]
+postprocess:
+# % 16. 路径后处理、时间参数化和输出参数
+  shortcutAttempts: 160
+# Shortcut是anytime优化；Elfin3实测4 s未减少15节点原始路径，
+# 将多余预算留给RRT和C2样条严格复检。
+  shortcutTime: 1.0
+# v18不再逐条严格复检未修改的原始RRT边；该字段只为旧入口兼容。
+# 最终全局三次B样条使用strictObstacle做一次完整认证。
+  rawValidationTime: 0.2
+  smoothingMethod: cubic
+  smoothDegree: 3
+  smoothingSampleCount: 48
+  controlPointStep: 0.06981317007977318
+  smoothingRefinementFactors: [1.0, 0.65, 0.4, 0.25, 0.15]
+# 保持1°碰撞分辨率不变，只给完整STL严格复检足够的计算时间。
+  smoothingValidationTime: 180.0
+# 成功轨迹必须是真正的全局C2三次B样条。v16逐边“走停走停”回退只有
+# C1且会把8 s放大到18 s，因此不再把它作为成功输出。
+  fallbackToShortcut: false
+  requireC2Cubic: true
+  maximumSmoothedLengthRatio: 1.05
+  nonlocalRepeatTolerance: 0.0025
+  finalCollisionTime: 0.8
+# 严格证书优先。为时间参数化、均匀重采样和报告保留的硬尾部预算。
+  minimumTailTime: 0.75
+# Shortcut和B样条是anytime优化：剩余预算不足时安全跳过，而不是
+# 把已经严格认证的原始路径判成失败。
+  minimumShortcutTime: 0.5
+  minimumSmoothingTime: 1.5
+trajectory: {desiredTime: 20.0, maximumExecutionTime: 60.0, enforceMaximumExecutionTime: true, arrivalLeadArm: left, arrivalLeadTime: 0.0, 
+    maximumArrivalLeadTime: 10.0, asynchronousValidationTime: 100.0, preferTOPPRA: true, requireTOPPRA: true, sampleTime: 0.01, 
+    autoScaleIfInfeasible: true, timeScaleSafetyFactor: 1.001, limitSafetyFactor: 1.0, solverSamples: 600, checkToppCollision: false, 
+    checkFinalControlCollision: true}
+runtime: {enableFixedBaseCollisionFastPath: true, storeTrees: false, returnSimulinkInput: true, printSummary: true, failOnError: false}
+visualization:
+  createGif: true
+  frameRate: 20
+  maxAnimationJointStep: 0.03490658503988659
+  viewAngle: [135, 25]
+  livePause: false
+diagnostics: {directPathAuditTime: 5.0}
+collision:
+# % 17. 碰撞检测后端
+# 当前MATLAB阶段
+# 当前MATLAB阶段："matlab"。ROS + Pinocchio阶段改为 "pinocchio_hppfcl"。
+  backend: pinocchio_hppfcl
+# 将来ROS + Pinocchio阶段改为：
+# cfg.collision.backend = "pinocchio_hppfcl";
+# % 17. 碰撞检测开关
+  checkSelfCollision: true
+  checkEnvironment: true
+# 跳过直接相邻父子连杆
+  skipParentCollision: true
+# % 18. 碰撞安全距离
+# 桌面和底座不做安全膨胀
+  tableSafetyMargin: 0.0
+  pedestalSafetyMargin: 0.0
+# 通用长方体的默认安全膨胀量
+# 分别对应X、Y、Z方向
+  defaultBoxSafetyMargin: [0.03, 0.03, 0.03]
+# 障碍物尺寸中已经显式考虑安全膨胀
+# 障碍物已经在几何尺寸上进行膨胀，
+# 因此不再另外设置最小分离距离
+  minimumDistance: 0.0
+# % 19. RRT边插值检测参数
+# 任一关节在相邻碰撞检测点之间最多变化1°
+# 保留1°，不以降低检测密度换取表面上的规划速度。
+  maxJointStep: 0.017453292519943295
+# 归一化加权关节距离分辨率
+  validationStep: 0.015
+# 防止异常长边产生过多采样
+  maxEdgeSamples: 1000
+# 零长度边判断阈值
+  zeroEdgeTolerance: 1.0e-12
+# % 20. 允许碰撞对
+# MATLAB阶段主要依靠SkippedSelfCollisions跳过父子连杆。
+# ROS/hpp-fcl阶段使用下面的白名单。
+
+# 每行表示一组允许碰撞或不参与检测的连杆对。
+  allowedPairs: []
+# 如果URDF碰撞模型在相邻关节附近天然重叠，
+# 可根据真实检查结果加入，例如：
+
+# cfg.collision.allowedPairs = [
+# "shoulder_Link", "upperArm_Link"
+# "upperArm_Link", "foreArm_Link"
+# ];
+# % 21. 通用长方体障碍物开关
+  useBoxes: true
+# 桌面始终存在
+  useTable: true
+# 只有pedestal模式才创建安装底座
+  usePedestal: false
+  allowedBaseContactObjects: [table, left\_box, right\_post]
+# Dual-Elfin3 中 world / l_elfin_base_link / r_elfin_base_link 本身没有
+# 实际底座碰撞网格；真正带 mesh/collision 的是 l_elfin_base/r_elfin_base。
+# 因此环境支撑接触白名单应使用这两个实体底座刚体。
+  allowedBaseContactBodies: [l_elfin_base, r_elfin_base]
+# 仅为兼容仍只接受单个字符串的旧函数；新碰撞代码应优先读取上面的数组。
+  allowedBaseContactBodyName: l_elfin_base
+environment:
+  table:
+# % 22. 固定工作台
+    name: table
+    frame: world
+# size = [X方向尺寸,Y方向尺寸,Z方向尺寸]
+    size: [0.6, 1.0, 0.08]
+# The 13 cm harvest cube is centred at world Z=0.  Its lower face is
+# Z=-0.065 m, which is also the physical mounting/support plane.
+    xyz: [0.0, 0.0, -0.04]
+    rpy: [0, 0, 0]
+    topZ: 0.0
+  pedestal:
+# % 23. 固定机器人底座
+    name: pedestal
+    frame: world
+    size: [0.3, 0.3, 0.1]
+# pedestal与桌子、通用障碍物一样使用项目world坐标；改变机器人
+# 安装位姿时不会随base_link移动。使用pedestal模式时应单独设置这里
+# 的世界位姿，使其顶面与实际安装面一致。
+    xyz: [0, 0, -0.115]
+    rpy: [0, 0, 0]
+# % 机械臂安装方式
+  mountingMode: table
+# % 25. 通用长方体障碍物
+# % 通用长方体障碍物
+# 先创建统一字段的空结构体
+# 原始三个配置障碍物。harvest_object 由 Python loader 按原 if 条件追加。
+  boxes:
+# Box 1：left_box (MATLAB boxes(1))
+    - name: left\_box
+      enabled: true
+      frame: world
+      type: box
+      size: [0.6, 1.0, 0.08]
+      xyz: [-0.7, 0.0, -0.06]
+      rpy: [0, 0, 0]
+      safetyMargin: [0.02, 0.02, 0.02]
+# Box 2：right_post (MATLAB boxes(2))
+    - name: right\_post
+      enabled: true
+      frame: world
+      type: box
+      size: [0.6, 1.0, 0.08]
+      xyz: [0.7, 0.0, -0.06]
+      rpy: [0, 0, 0]
+      safetyMargin: [0.02, 0.02, 0.02]
+# Box 3：原 forbidden 区域的盒子 (MATLAB boxes(3))
+    - name: forbidden\_area
+      enabled: false
+      frame: world
+      type: forbidden_box
+      size: [1.0, 1.4, 2.0]
+      xyz: [0.68, 0.0, 1.0]
+      rpy: [0, 0, 0]
+      safetyMargin: [0.02, 0.02, 0.02]
+# % Harvest object / workspace
+# User-editable rectangular harvesting object in the world frame.
+# size = [length along world X, width along world Y, height along world Z]
+# xyz  = geometric centre [X,Y,Z].  The same size and pose are used for
+# visualization and collision checking, avoiding a visible object that the
+# planner can pass through.
+  harvestRegion:
+    enabled: true
+    collisionEnabled: true
+    name: harvest\_workspace
+    frame: world
+    size: [0.13, 0.13, 0.13]
+    xyz: [0.0, 0.0, 0.065]
+    rpy: [0, 0, 0]
+# Planning envelope around the physical object.  Set to [0,0,0] only when
+# the geometric model already contains the required physical clearance.
+    safetyMargin: [0.005, 0.005, 0.005]
+# RRT候选生成时再额外膨胀10 mm，为后续C2样条圆角预留净空；
+# 最终严格认证仍使用上面的5 mm实体安全裕度。
+    searchExtraMargin: [0.01, 0.01, 0.01]
+    color: [0.15, 0.85, 0.45]
+    faceAlpha: 0.16
+    edgeAlpha: 0.65
+    priorCheck:
+      enabled: true
+      gridSize: [3, 3, 3]
+      targetRPYWorld: [-1.5707963267948966, 0.0, 0.0]
+      ikTimePerPoint: 0.4
+      ikSeedCount: 48
+      placementMargin: 0.05
+harvest:
+# % 26. 配置完整性检查
+# 辣椒点名义体积为30×30×80 cm，位于left_box的+x侧。
+# TCP中心在与left_box和地面共面的边界上会因夹爪半径而碰撞，
+# 因此另行定义经过工具表面间隙修正的可规划TCP体积。
+  cropSize: [0.13, 0.13, 0.13]
+  cropMin: [-0.625, -0.065, 0.0]
+  cropMax: [0.625, 0.065, 0.065]
+  toolSurfaceClearance: 0.07444722215136416
+  tcpMin: [-0.5505527778486359, -0.065, 0.07444722215136416]
+  tcpMax: [0.625, 0.065, 0.065]
+# 当前“相邻辣椒段=实心0.80 m高长方体”模型下，经完整路径实测，
+# 高位目标需退让到x>=0.15 m才与前侧待机姿态稳定连通。
+  certifiedConnectedTcpMin: [-0.5, 0.075, 0.07444722215136416]
+  certifiedConnectedTcpMax: [0.625, 0.065, 0.065]
+  nominalTargetRPYWorld: [-1.5707963267948966, 0.0, 0.0]
+  recommendedBaseXYZWorld: [0.0, 0.0, 0.0]
+  recommendedBaseRPYWorld: [0, 0, 0]

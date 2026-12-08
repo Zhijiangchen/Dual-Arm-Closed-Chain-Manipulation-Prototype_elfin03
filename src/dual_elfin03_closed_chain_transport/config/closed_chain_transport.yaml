@@ -1,0 +1,42 @@
+closed_chain_transport:
+  enabled: true
+  # initial_grasp_control.m: Ts_ctrl and MuJoCo XML Ts_plant.
+  control_period: 0.004
+  plant_period: 0.001
+
+  # Rows are XYZ and columns are successive incremental transport segments.
+  # The fourth segment returns Y to its initial value, so the path is closed.
+  delta_position_columns:
+    - [0.00,  0.00,  0.00, 0.00]
+    - [0.00, -0.20,  0.00, 0.20]
+    - [0.30,  0.00, -0.30, 0.00]
+  requested_segment_times: [8.0, 4.0, 8.0, 4.0]
+  loop: false
+  max_cartesian_speed: 0.0234375
+  max_cartesian_acceleration: 0.018
+
+  # Current grasp_transport_plan_control/initial_grasp_control.m:
+  # objectXYZWorld = [0.0; 0; 0.065].  The generated ERT data still contains
+  # an older [0.45, 0.0, 0.85] snapshot and is not the current authority.
+  object_xyz_world: [0.0, 0.0, 0.065]
+  object_rpy_world: [0.0, 0.0, 0.0]
+
+  relative_natural_frequency: [10, 10, 10, 1, 1, 1]
+  relative_damping_ratio: [2, 2, 2, 1.5, 1.5, 1.5]
+  absolute_natural_frequency: [6, 6, 6, 1, 1, 1]
+  absolute_damping_ratio: [2, 2, 2, 1.5, 1.5, 1.5]
+  damping_relative: 0.02
+  damping_absolute: 0.03
+  null_space_gain: 0.0
+  null_space_damping: 0.0
+  jdot_filter_cutoff_hz: 15.0
+  relative_acceleration_filter_cutoff_hz: 15.0
+
+  # Zero preserves the direct MATLAB/MuJoCo switch.  The physical-robot
+  # overlay can ramp the acceleration-level transport takeover.
+  activation_ramp_duration: 0.0
+
+  ros:
+    state_topic: /dual_elfin03_transport/state
+    complete_topic: /dual_elfin03_transport/complete
+    diagnostics_topic: /dual_elfin03_transport/diagnostics

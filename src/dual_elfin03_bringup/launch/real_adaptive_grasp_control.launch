@@ -1,0 +1,53 @@
+<launch>
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <arg name="velocity_scale" default="1.0"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <arg name="auto_start_grasp" default="false"/>
+  <arg name="transport_enabled" default="false"/>
+  <arg name="transport_loop" default="false"/>
+  <arg name="adaptive_update_during_transport" default="false"/>
+  <arg name="reference_source" default="mat_files"/>
+  <arg name="publish_planned_trajectory" default="true"/>
+  <arg name="left_hps_wrench_topic" default="/hps_ft060/left/wrench"/>
+  <arg name="right_hps_wrench_topic" default="/hps_ft060/right/wrench"/>
+  <arg name="start_hps_serial_drivers" default="false"/>
+  <arg name="left_hps_port" default="$(optenv HPS_FT_LEFT_PORT /dev/hps_ft_left)"/>
+  <arg name="right_hps_port" default="$(optenv HPS_FT_RIGHT_PORT /dev/hps_ft_right)"/>
+  <arg name="show_runtime_plot" default="true"/>
+  <arg name="plot_output_directory" default="/root/dual_elfin03_outputs"/>
+  <arg name="require_streaming_ready" default="$(arg command_output_enabled)"/>
+  <arg name="hardware_velocity_scale" default="$(arg velocity_scale)"/>
+  <include if="$(arg start_hps_serial_drivers)"
+           file="$(find dual_elfin03_adaptive_compliance)/launch/hps_ft060e_serial.launch">
+    <arg name="left_port" value="$(arg left_hps_port)"/>
+    <arg name="right_port" value="$(arg right_hps_port)"/>
+    <arg name="left_output_topic" value="$(arg left_hps_wrench_topic)"/>
+    <arg name="right_output_topic" value="$(arg right_hps_wrench_topic)"/>
+  </include>
+  <include file="$(find dual_elfin03_bringup)/launch/real_tcp_pregrasp_grasp_control.launch">
+    <arg name="left_robot_ip" value="$(arg left_robot_ip)"/>
+    <arg name="right_robot_ip" value="$(arg right_robot_ip)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="auto_startup" value="$(arg auto_startup)"/>
+    <arg name="publish_planned_trajectory" value="$(arg publish_planned_trajectory)"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/grasp.launch">
+    <arg name="load_runtime_override" value="true"/>
+    <arg name="auto_start" value="$(arg auto_start_grasp)"/>
+    <arg name="transport_enabled" value="$(arg transport_enabled)"/>
+    <arg name="transport_loop" value="$(arg transport_loop)"/>
+    <arg name="adaptive_update_during_transport"
+         value="$(arg adaptive_update_during_transport)"/>
+    <arg name="reference_source" value="$(arg reference_source)"/>
+    <arg name="use_hps_processor" value="true"/>
+    <arg name="left_wrench_input" value="$(arg left_hps_wrench_topic)"/>
+    <arg name="right_wrench_input" value="$(arg right_hps_wrench_topic)"/>
+    <arg name="show_runtime_plot" value="$(arg show_runtime_plot)"/>
+    <arg name="plot_output_directory" value="$(arg plot_output_directory)"/>
+    <arg name="require_streaming_ready" value="$(arg require_streaming_ready)"/>
+    <arg name="hardware_velocity_scale" value="$(arg hardware_velocity_scale)"/>
+  </include>
+</launch>

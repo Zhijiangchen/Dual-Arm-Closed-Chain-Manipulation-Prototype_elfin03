@@ -1,0 +1,37 @@
+<launch>
+  <!-- Stable udev aliases; the HPS Docker overlay redirects these to host /dev. -->
+  <arg name="left_port" default="$(optenv HPS_FT_LEFT_PORT /dev/hps_ft_left)"/>
+  <arg name="right_port" default="$(optenv HPS_FT_RIGHT_PORT /dev/hps_ft_right)"/>
+  <arg name="baudrate" default="1500000"/>
+  <arg name="left_output_topic" default="/hps_ft060/left/wrench"/>
+  <arg name="right_output_topic" default="/hps_ft060/right/wrench"/>
+  <arg name="start_stream_on_open" default="true"/>
+  <arg name="stream_watchdog_timeout" default="1.0"/>
+  <arg name="reconnect_interval" default="1.0"/>
+
+  <node pkg="dual_elfin03_adaptive_compliance"
+        type="hps_ft060e_serial_driver.py"
+        name="left_hps_ft060e_serial_driver" output="screen" required="true">
+    <param name="side" value="left"/>
+    <param name="port" value="$(arg left_port)"/>
+    <param name="baudrate" value="$(arg baudrate)"/>
+    <param name="output_topic" value="$(arg left_output_topic)"/>
+    <param name="frame_id" value="l_ft_body"/>
+    <param name="start_stream_on_open" value="$(arg start_stream_on_open)"/>
+    <param name="stream_watchdog_timeout" value="$(arg stream_watchdog_timeout)"/>
+    <param name="reconnect_interval" value="$(arg reconnect_interval)"/>
+  </node>
+
+  <node pkg="dual_elfin03_adaptive_compliance"
+        type="hps_ft060e_serial_driver.py"
+        name="right_hps_ft060e_serial_driver" output="screen" required="true">
+    <param name="side" value="right"/>
+    <param name="port" value="$(arg right_port)"/>
+    <param name="baudrate" value="$(arg baudrate)"/>
+    <param name="output_topic" value="$(arg right_output_topic)"/>
+    <param name="frame_id" value="r_ft_body"/>
+    <param name="start_stream_on_open" value="$(arg start_stream_on_open)"/>
+    <param name="stream_watchdog_timeout" value="$(arg stream_watchdog_timeout)"/>
+    <param name="reconnect_interval" value="$(arg reconnect_interval)"/>
+  </node>
+</launch>

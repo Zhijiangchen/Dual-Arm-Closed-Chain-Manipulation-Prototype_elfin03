@@ -1,0 +1,53 @@
+# Dual Elfin03 physical boundary. Planning/admittance stay in radians and
+# seconds; conversion to controller degrees occurs only in the TCP node.
+driver:
+  left:
+    robot_ip: 192.168.1.11
+    joint_names: [l_elfin_joint1, l_elfin_joint2, l_elfin_joint3,
+                  l_elfin_joint4, l_elfin_joint5, l_elfin_joint6]
+  right:
+    robot_ip: 192.168.0.10
+    joint_names: [r_elfin_joint1, r_elfin_joint2, r_elfin_joint3,
+                  r_elfin_joint4, r_elfin_joint5, r_elfin_joint6]
+
+  tcp_port: 10003
+  xmlrpc_port: 20000
+  servo_period: 0.02
+  # One isolated network/SDK delay is reported but tolerated.  Three
+  # consecutive command cycles longer than 40 ms invalidate the 50 Hz
+  # position-streaming contract and close both ServoJ sessions safely.
+  timing_watchdog:
+    overrun_factor: 2.0
+    maximum_consecutive_overruns: 3
+  # ReadActACS uses a dedicated socket/thread.  One position RPC is used per
+  # sample and joint velocity is derived from the measured sample interval;
+  # this keeps feedback traffic from blocking the 50 Hz PushServoJ stream.
+  position_only_feedback: true
+  feedback_timeout: 0.15
+  sdk_servo_time: 0.02
+  # HansRobot documents lookahead as a low-pass position smoother: a larger
+  # value increases command-to-robot lag.  Keep one 50 Hz interval for the
+  # contact-force loop; the planned q/dq/ddq trajectory is already smooth.
+  sdk_lookahead_time: 0.02
+  servo_ready_timeout: 2.0
+  servo_ready_retry_period: 0.02
+
+  # false requires the operator to power and enable both arms first.
+  auto_startup: false
+  velocity_scale: 1.0
+  velocity_limits: [1.57, 1.57, 1.57, 1.57, 1.57, 1.57,
+                    1.57, 1.57, 1.57, 1.57, 1.57, 1.57]
+  joint_lower_limits_deg: [-360.0, -135.0, -150.0, -360.0, -147.0, -360.0,
+                           -360.0, -135.0, -150.0, -360.0, -147.0, -360.0]
+  joint_upper_limits_deg: [360.0, 135.0, 150.0, 360.0, 147.0, 360.0,
+                           360.0, 135.0, 150.0, 360.0, 147.0, 360.0]
+  start_position_tolerance: 0.008726646259971648
+  maximum_following_error: 0.08726646259971647
+  goal_position_tolerance: 0.02
+  streaming_reference_timeout: 0.040
+
+  joint_state_topic: /joint_states
+  planned_trajectory_topic: /dual_elfin03_controller/command
+  streaming_reference_topic: /dual_elfin03_controller/streaming_reference
+  streaming_ready_topic: /dual_elfin03_driver/streaming_ready
+  trajectory_complete_topic: /dual_elfin03_driver/trajectory_complete

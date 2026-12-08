@@ -1,0 +1,50 @@
+# test_pregrasp_to_grasp.m section 1: model/environment selection.
+mountingMode: table
+baseXYZWorld: [0.0, 0.0, 0.0]
+baseRPYWorld: [0.0, 0.0, 0.0]
+
+# test_pregrasp_to_grasp.m section 3 and fillPlannerDefaults.
+planning:
+  worldXAxis: [0.0, 1.0, 0.0]
+  approachDistance: 0.060
+  approachDuration: 2.0
+  minimumAlignmentDuration: 0.50
+  alignmentDurationSafetyFactor: 1.10
+  finiteDifferenceStep: 1.0e-6
+  alignmentAngleTolerance: 0.0008726646259971648
+  minimumProjectionNorm: 1.0e-8
+  minimumJointSensitivity: 0.25
+  positionTolerance: 2.0e-5
+  orientationTolerance: 0.0008726646259971648
+  dlsLambdaAbsolute: 0.002
+  dlsLambdaRelative: 0.002
+  nullSpaceGain: 0.001
+  absolutePathFeedbackGainDiagonal: [10.0, 10.0, 10.0, 8.0, 8.0, 8.0]
+  relativePathFeedbackGainDiagonal: [10.0, 10.0, 10.0, 8.0, 8.0, 8.0]
+  maximumPathIntegrationStep: 0.005
+  pathSecondDerivativeStep: 1.0e-4
+  validateCollision: true
+  validationTimeBudget: 120.0
+  allowHarvestToolContact: true
+  contactObjectName: harvest_object
+  allowedContactBodyNames: [gripper_body_l, gripper_body_r]
+  velocityTolerance: 1.0e-7
+  accelerationTolerance: 1.0e-6
+
+ros:
+  actionName: plan_pregrasp_to_grasp
+  jointStateTopic: /joint_states
+  trajectoryTopic: /dual_elfin03_controller/command
+  jointStateTimeout: 0.5
+  publishTrajectoryByDefault: true
+
+test:
+  startSource: joint_states
+  inputFile: ""
+  outputFile: /root/dual_elfin03_outputs/elfin3_dual_pregrasp_grasp_control_reference.mat
+  figureFile: /root/dual_elfin03_outputs/pregrasp_to_grasp_result.png
+  controlFigureFile: /root/dual_elfin03_outputs/pregrasp_to_grasp_control_reference.png
+  createFigures: true
+  showWindow: false
+  createGif: true
+  gifFile: /root/dual_elfin03_outputs/pregrasp_to_grasp.gif

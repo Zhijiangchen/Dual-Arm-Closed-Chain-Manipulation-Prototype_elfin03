@@ -1,0 +1,141 @@
+# One-to-one runtime parameters from initial_grasp_control.m.
+grasp_control:
+  enabled: true
+  auto_start: false
+  robot_model:
+    mounting_mode: table
+    base_xyz_world: [0.0, 0.0, 0.0]
+    base_rpy_world: [0.0, 0.0, 0.0]
+  control_period: 0.004
+  plant_period: 0.001
+  # Scheduler safety wrapper only; it does not alter the MATLAB discrete
+  # controller equations.  Five consecutive cycles above 12 ms mean the
+  # nominal 250 Hz loop is no longer being executed reliably, so streaming
+  # is stopped and the lower layer falls back to its stale-reference hold.
+  timing_watchdog:
+    overrun_factor: 3.0
+    maximum_consecutive_overruns: 5
+  home_to_pregrasp_file: /root/dual_elfin03_outputs/elfin3_dual_rrt_control_reference.mat
+  pregrasp_to_grasp_file: /root/dual_elfin03_outputs/elfin3_dual_pregrasp_grasp_control_reference.mat
+  pregrasp_join_position_tolerance: 1.0e-10
+  pregrasp_join_velocity_tolerance: 1.0e-9
+  pregrasp_join_acceleration_tolerance: 1.0e-8
+  pregrasp_stationary_velocity_tolerance: 1.0e-6
+  pregrasp_stationary_acceleration_tolerance: 1.0e-5
+  initial_position_tolerance: 0.008726646259971648
+  # MATLAB/Simulink virtual-FT T_grasp_tare. Used by MuJoCo/simple FT only.
+  # Real HPS operation is gated by external tare_ready/control_valid and uses
+  # force_sensor.hps_ft060e.tare_duration from adaptive_compliance.yaml.
+  tare_duration: 0.30
+  touch_force_on: 1.0
+  touch_force_off: 0.5
+  contact_confirm_time: 0.05
+  contact_lost_time: 0.10
+  both_contact_settle_time: 0.15
+  hold_force: 25.0
+  force_ramp_duration: 3.0
+  # Single F_tol used by MuJoCo and hardware in grasp and transport state 7.
+  # The final experiment intentionally widens the original MATLAB 0.1 N band
+  # to +/-0.5 N; the equations and the 2 s continuous confirmation are unchanged.
+  force_tolerance: 0.5
+  force_balance_tolerance: 2.0
+  hard_force_limit: 40.0
+  # Each arm was measured about 20 mm short on hardware.  Keep 5 mm margin;
+  # 12.5 s preserves the original MATLAB quintic peak speed (3.75 mm/s).
+  extra_search_distance: 0.025
+  search_duration: 12.5
+  admittance:
+    mass_initial: 2.0
+    damping_initial: 1200.0
+    # grasp_transport_plan_control/initial_grasp_control.m: KfDot=1.5 s.
+    force_rate_gain: 1.5
+    force_rate_cutoff_hz: 5.0
+    virtual_stiffness: 0.0
+    delta_max: 0.005
+    delta_velocity_max: 0.00045
+    # Disabled in the MATLAB/MuJoCo base profile.  The real-hardware overlay
+    # enables a continuous near-target speed envelope for the delayed ServoJ
+    # boundary; zero preserves the generated-model equation exactly.
+    settling_force_band: 0.0
+    settling_velocity_gain: 0.0
+    settling_hold_duration: 0.0
+    delta_velocity_tolerance: 0.0002
+    force_balance_gain: 2.0e-5
+    force_balance_deadband: 0.2
+    balance_velocity_max: 1.0e-4
+    balance_max: 0.001
+  task_control:
+    absolute_feedback_diagonal: [3, 3, 3, 2, 2, 2]
+    relative_feedback_diagonal: [4, 4, 4, 3, 3, 3]
+    damping_absolute: 0.03
+    damping_relative: 0.03
+    null_space_gain: 0.0
+    velocity_limits: [2.983, 2.983, 2.983, 3.3155, 3.3155, 3.3155,
+                      2.983, 2.983, 2.983, 3.3155, 3.3155, 3.3155]
+  absolute_pose_tolerance: 0.003
+  relative_pose_tolerance: 0.005
+  grasp_confirm_time: 2.0
+  acceleration_filter_cutoff_hz: 15.0
+  acceleration_limit_peak_scale: 1.5
+  acceleration_limit_floor: 1.0
+  execution_timing:
+    # Real launch overrides these values. The planner produces the same path;
+    # only q/dq/ddq timing is matched to the physical velocity boundary.
+    hardware_velocity_scale: 1.0
+    # Base/MuJoCo profile does not impose an additional Stage-2 cap.
+    contact_approach_velocity_scale_max: 1.0
+    hardware_joint_velocity_limits: [1.57, 1.57, 1.57, 1.57, 1.57, 1.57,
+                                     1.57, 1.57, 1.57, 1.57, 1.57, 1.57]
+  adaptive:
+    enabled: true
+    # Generated Simulink uses TransportIdentificationNot: identify in states
+    # 5/6, then freeze Md/Bd/Ke in state 7.  Real launch files expose an
+    # explicit experimental opt-in without changing this MATLAB base profile.
+    update_during_transport: false
+    window_size: 100
+    # 250 Hz / 5 = 50 Hz, matching the final Elfin3 MATLAB commissioning.
+    update_decimation: 5
+    minimum_samples: 10
+    ridge: 0.001
+    # initial_grasp_control.m complete second-order environment model:
+    # F-F0 = Me*deltaDDot + Be*deltaDot + Ke*delta.
+    initial_environment_mass: 0.5
+    initial_environment_damping: 100.0
+    initial_environment_stiffness: 10000.0
+    identification_acceleration_cutoff_hz: 3.0
+    identification_displacement_threshold: 1.0e-5
+    identification_velocity_threshold: 1.0e-4
+    environment_mass_min: 0.0
+    environment_mass_max: 10.0
+    environment_damping_min: 0.0
+    environment_damping_max: 3000.0
+    environment_stiffness_min: 100.0
+    environment_stiffness_max: 200000.0
+    natural_frequency: 10.0
+    damping_ratio: 1.2
+    mass_min: 0.2
+    mass_max: 4000.0
+    damping_min: 50.0
+    damping_max: 80000.0
+    parameter_filter_gain: 0.03
+  ros:
+    # Main launch files override this to online_topics. MAT replay launch files
+    # retain mat_files for regression against the Simulink-generated records.
+    reference_source: mat_files
+    online_stage1_topic: /dual_elfin03_online/stage1_trajectory
+    online_stage2_topic: /dual_elfin03_online/stage2_trajectory
+    online_reference_timeout: 600.0
+    joint_state_topic: /joint_states
+    left_wrench_topic: /dual_elfin03/ft/left/raw
+    right_wrench_topic: /dual_elfin03/ft/right/raw
+    streaming_reference_topic: /dual_elfin03_controller/streaming_reference
+    streaming_ready_topic: /dual_elfin03_driver/streaming_ready
+    require_streaming_ready: false
+    state_topic: /dual_elfin03_grasp/state
+    diagnostics_topic: /dual_elfin03_grasp/diagnostics
+    complete_topic: /dual_elfin03_grasp/complete
+    pregrasp_active_topic: /dual_elfin03_grasp/pregrasp_active
+    ft_mode_topic: /dual_elfin03_grasp/ft_mode
+    start_service: /dual_elfin03_grasp/start
+    stop_service: /dual_elfin03_grasp/stop
+    feedback_timeout: 0.10

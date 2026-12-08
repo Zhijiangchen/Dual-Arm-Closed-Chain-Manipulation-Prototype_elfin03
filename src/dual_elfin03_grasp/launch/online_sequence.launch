@@ -1,0 +1,59 @@
+<launch>
+  <arg name="sequence" default="stage1234"/>
+  <arg name="target_source" default="manual"/>
+  <arg name="finish_cycle" default="false"/>
+  <arg name="project_loop" default="false"/>
+  <arg name="stage_config" default="$(find pregrasp_grasp)/config/pregrasp_grasp.yaml"/>
+  <arg name="planner_config" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="grasp_config" default="$(find dual_elfin03_grasp)/config/grasp.yaml"/>
+  <arg name="urdf_path" default="$(find dual_elfin03_description)/urdf/dual_arm_elfin3.urdf"/>
+  <arg name="left_target_xyz" default="[-0.125, 0.0, 0.065]"/>
+  <arg name="left_target_rpy_degrees" default="[0.0, 90.0, 0.0]"/>
+  <arg name="right_target_xyz" default="[0.125, 0.0, 0.065]"/>
+  <arg name="right_target_rpy_degrees" default="[0.0, -90.0, 0.0]"/>
+  <arg name="speed_scale" default="1.0"/>
+  <arg name="allowed_computation_time" default="0.0"/>
+  <arg name="desired_trajectory_time" default="0.0"/>
+  <arg name="maximum_execution_time" default="0.0"/>
+  <arg name="random_seed" default="1"/>
+  <arg name="planning_timeout" default="600.0"/>
+  <arg name="start_stage2_server" default="true"/>
+  <arg name="wait_for_execution_complete" default="false"/>
+  <arg name="execution_complete_topic" default="/dual_elfin03_driver/trajectory_complete"/>
+  <arg name="execution_complete_timeout" default="300.0"/>
+
+  <!-- Stage 2 is plan-only. The coordinator owns the single execution path. -->
+  <group if="$(arg start_stage2_server)">
+    <include file="$(find pregrasp_grasp)/launch/pregrasp_grasp.launch">
+      <arg name="stage_config" value="$(arg stage_config)"/>
+      <arg name="planner_config" value="$(arg planner_config)"/>
+      <arg name="urdf_path" value="$(arg urdf_path)"/>
+      <arg name="publish_planned_trajectory" value="false"/>
+    </include>
+  </group>
+  <!-- Stage-12 has no grasp controller to load its YAML. -->
+  <rosparam if="$(eval arg('sequence') == 'stage12')"
+            command="load" file="$(arg grasp_config)"/>
+  <node pkg="dual_elfin03_grasp" type="run_online_sequence.py"
+        name="dual_elfin03_online_sequence" output="screen" required="true">
+    <param name="sequence" value="$(arg sequence)"/>
+    <param name="target_source" value="$(arg target_source)"/>
+    <param name="finish_cycle" value="$(arg finish_cycle)"/>
+    <param name="project_loop" value="$(arg project_loop)"/>
+    <param name="planner_config" value="$(arg planner_config)"/>
+    <param name="urdf_path" value="$(arg urdf_path)"/>
+    <rosparam param="left_target_xyz" subst_value="true">$(arg left_target_xyz)</rosparam>
+    <rosparam param="left_target_rpy_degrees" subst_value="true">$(arg left_target_rpy_degrees)</rosparam>
+    <rosparam param="right_target_xyz" subst_value="true">$(arg right_target_xyz)</rosparam>
+    <rosparam param="right_target_rpy_degrees" subst_value="true">$(arg right_target_rpy_degrees)</rosparam>
+    <param name="speed_scale" value="$(arg speed_scale)"/>
+    <param name="allowed_computation_time" value="$(arg allowed_computation_time)"/>
+    <param name="desired_trajectory_time" value="$(arg desired_trajectory_time)"/>
+    <param name="maximum_execution_time" value="$(arg maximum_execution_time)"/>
+    <param name="random_seed" value="$(arg random_seed)"/>
+    <param name="planning_timeout" value="$(arg planning_timeout)"/>
+    <param name="wait_for_execution_complete" value="$(arg wait_for_execution_complete)"/>
+    <param name="execution_complete_topic" value="$(arg execution_complete_topic)"/>
+    <param name="execution_complete_timeout" value="$(arg execution_complete_timeout)"/>
+  </node>
+</launch>

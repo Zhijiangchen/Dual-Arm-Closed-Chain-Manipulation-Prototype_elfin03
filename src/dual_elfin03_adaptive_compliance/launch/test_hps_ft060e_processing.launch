@@ -1,0 +1,18 @@
+<launch>
+  <rosparam command="load" file="$(find dual_elfin03_adaptive_compliance)/config/adaptive_compliance.yaml"/>
+  <!-- Shortened only for this deterministic synthetic-data test. -->
+  <param name="/force_sensor/hps_ft060e/tare_duration" value="1.0"/>
+  <param name="/force_sensor/hps_ft060e/minimum_tare_samples" value="100"/>
+  <node pkg="dual_elfin03_adaptive_compliance" type="hps_ft060e_processor.py"
+        name="test_hps_ft060e_processor" output="screen" required="true">
+    <param name="side" value="left"/>
+    <param name="input_topic" value="/hps_ft060e/test/raw"/>
+    <param name="output_topic" value="/hps_ft060e/test/output"/>
+    <param name="ready_topic" value="/hps_ft060e/test/ready"/>
+    <param name="valid_topic" value="/hps_ft060e/test/valid"/>
+    <param name="diagnostics_topic" value="/hps_ft060e/test/diagnostics"/>
+    <param name="mode_topic" value="/hps_ft060e/test/mode"/>
+  </node>
+  <node pkg="dual_elfin03_adaptive_compliance" type="test_hps_ft060e_ros.py"
+        name="test_hps_ft060e_ros" output="screen" required="true"/>
+</launch>

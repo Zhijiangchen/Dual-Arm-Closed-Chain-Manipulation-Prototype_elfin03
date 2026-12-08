@@ -1,0 +1,24 @@
+# PreGrasp -> Grasp planning request.  Empty pregrasp_state means use the
+# latest measured /joint_states configuration.
+sensor_msgs/JointState pregrasp_state
+bool publish_trajectory
+# Zero preserves configured approach. Positive retreat_distance reverses local Z.
+float64 retreat_distance
+bool preserve_orientation
+---
+bool success
+int32 error_code
+string message
+trajectory_msgs/JointTrajectory trajectory
+sensor_msgs/JointState aligned_state
+sensor_msgs/JointState grasp_state
+float64 computation_time
+string alignment_reason
+string approach_reason
+string path_validation_reason
+float64 maximum_velocity_ratio
+float64 maximum_acceleration_ratio
+---
+string stage
+float32 progress
+string detail

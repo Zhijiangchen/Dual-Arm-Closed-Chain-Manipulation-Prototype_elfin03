@@ -1,0 +1,37 @@
+<launch>
+  <!-- Primary online entry: full Stage 1 -> 2 -> 3 -> closed-chain Stage 4. -->
+  <arg name="model_xml" default="$(find dual_elfin03_description)/mujoco/dual_arm_elfin3_torque_grasp.xml"/>
+  <arg name="show_viewer" default="true"/>
+  <arg name="realtime_factor" default="1.0"/>
+  <arg name="initial_q" default="[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"/>
+  <arg name="left_target_xyz" default="[-0.125, 0.0, 0.065]"/>
+  <arg name="left_target_rpy_degrees" default="[0.0, 90.0, 0.0]"/>
+  <arg name="right_target_xyz" default="[0.125, 0.0, 0.065]"/>
+  <arg name="right_target_rpy_degrees" default="[0.0, -90.0, 0.0]"/>
+  <arg name="speed_scale" default="1.0"/>
+  <arg name="planning_timeout" default="600.0"/>
+  <arg name="show_runtime_plot" default="true"/>
+  <arg name="plot_output_directory" default="/root/dual_elfin03_outputs"/>
+  <arg name="transport_loop" default="false"/>
+  <include file="$(find dual_elfin03_bringup)/launch/mujoco_grasp_transport_control.launch">
+    <arg name="model_xml" value="$(arg model_xml)"/>
+    <arg name="show_viewer" value="$(arg show_viewer)"/>
+    <arg name="realtime_factor" value="$(arg realtime_factor)"/>
+    <arg name="initial_q" value="$(arg initial_q)"/>
+    <arg name="auto_start" value="true"/>
+    <arg name="reference_source" value="online_topics"/>
+    <arg name="publish_planned_trajectory" value="false"/>
+    <arg name="show_runtime_plot" value="$(arg show_runtime_plot)"/>
+    <arg name="plot_output_directory" value="$(arg plot_output_directory)"/>
+    <arg name="transport_loop" value="$(arg transport_loop)"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/online_sequence.launch">
+    <arg name="sequence" value="stage1234"/>
+    <arg name="left_target_xyz" value="$(arg left_target_xyz)"/>
+    <arg name="left_target_rpy_degrees" value="$(arg left_target_rpy_degrees)"/>
+    <arg name="right_target_xyz" value="$(arg right_target_xyz)"/>
+    <arg name="right_target_rpy_degrees" value="$(arg right_target_rpy_degrees)"/>
+    <arg name="speed_scale" value="$(arg speed_scale)"/>
+    <arg name="planning_timeout" value="$(arg planning_timeout)"/>
+  </include>
+</launch>

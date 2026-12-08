@@ -1,0 +1,7 @@
+services:
+  melodic:
+    devices:
+      - "${GRIPPER_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0"
+  noetic:
+    devices:
+      - "${GRIPPER_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0"

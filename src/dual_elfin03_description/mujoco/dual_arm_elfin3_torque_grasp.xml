@@ -1,0 +1,216 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="dual_arm_elfin3_torque_grasp">
+  <default>
+    <default class="robot">
+      <default class="visual">
+        <geom contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="collision">
+        <geom contype="0" conaffinity="1" group="3" />
+      </default>
+    </default>
+  </default>
+  <compiler angle="radian" meshdir="../meshes/elfin3" balanceinertia="true" />
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" noslip_iterations="10" />
+  <visual>
+    <global offwidth="3840" offheight="2160" />
+    <rgba haze="0.15 0.25 0.35 1" />
+  </visual>
+  <worldbody>
+    <body name="table_body" pos="0 0 -0.04">
+      <geom name="table" type="box" size="2.0 2.0 0.04" contype="1" conaffinity="1" friction="0.8 0.005 0.0001" rgba="0.55 0.55 0.55 1" />
+    </body>
+    <body name="grasp_object" pos="0 0 0.065">
+      <freejoint name="object_freejoint" />
+      <geom name="object_geom" type="box" size="0.065 0.065 0.065" mass="0.5" contype="1" conaffinity="1" friction="0.8 0.01 0.001" solref="0.01 1" rgba="0.95 0.75 0.15 1" />
+    </body>
+    <body name="l_elfin_base_link" childclass="robot" pos="-0.7 0 0">
+      <body name="l_elfin_base" quat="0.707106781186548 0 0 0.707106781186547">
+        <inertial mass="1.33643600544288" pos="0.000476057496448 -0.00609847721085 0.0271227961552" fullinertia="0.0033361494 0.0027567744 0.0053986008 1.98687e-05 6.0873e-06 -3.92121e-05" />
+        <geom name="l_elfin_base_visual" type="mesh" mesh="l_elfin_base_mesh" class="visual" material="metal_white" />
+        <geom name="l_elfin_base_collision" type="mesh" mesh="l_elfin_base_mesh" class="collision" />
+        <body name="l_elfin_link1" pos="0 0 0.031" quat="0.707106781186548 0.707106781186547 0 0">
+          <joint name="l_elfin_joint1" type="hinge" axis="0 1 0" range="-3.14 3.14" limited="true" />
+          <inertial mass="4.6968405580113" pos="-0.0192425632808 0.120157543892 -2.05350524914e-05" fullinertia="0.0161858835 0.0097480539 0.0199814541 0.0037881237 -4.944e-07 -1.9776e-06" />
+          <geom name="l_elfin_link1_visual" type="mesh" mesh="l_elfin_link1_mesh" class="visual" material="metal" />
+          <geom name="l_elfin_link1_collision" type="mesh" mesh="l_elfin_link1_mesh" class="collision" />
+          <body name="l_elfin_link2" pos="-0.068808 0.1615 0">
+            <joint name="l_elfin_joint2" type="hinge" axis="-1 0 0" range="-2.35 2.35" limited="true" />
+            <inertial mass="1.60578726871323" pos="-0.0363359816546 0.121774838175 -3.84046105722e-05" fullinertia="0.0174527217 0.0016560546 0.0168595962 -0.0008180157 0 3.9861e-06" />
+            <geom name="l_elfin_link2_visual" type="mesh" mesh="l_elfin_link2_mesh" class="visual" material="metal_grey" />
+            <geom name="l_elfin_link2_collision" type="mesh" mesh="l_elfin_link2_mesh" class="collision" />
+            <body name="l_elfin_link3" pos="0 0.266 0" quat="6.12323399573677e-17 -1 0 0">
+              <joint name="l_elfin_joint3" type="hinge" axis="1 0 0" range="-2.61 2.61" limited="true" />
+              <inertial mass="3.3222006800226" pos="0.0513625008301 -0.0377418700977 -1.41484011876e-05" fullinertia="0.0091655271 0.0056319267 0.0115212195 0.0022254489 2.2557e-06 -1.1433e-06" />
+              <geom name="l_elfin_link3_visual" type="mesh" mesh="l_elfin_link3_mesh" class="visual" material="metal" />
+              <geom name="l_elfin_link3_collision" type="mesh" mesh="l_elfin_link3_mesh" class="collision" />
+              <body name="l_elfin_link4" pos="0.068808 -0.10523 0" quat="6.12323399573677e-17 1 0 0">
+                <joint name="l_elfin_joint4" type="hinge" axis="0 1 0" range="-3.14 3.14" limited="true" />
+                <inertial mass="1.1441233731729" pos="-0.0580853772834 0.10002233137 -3.45203877103e-06" fullinertia="0.0073628211 0.0029589222 0.0088114749 0.0025633095 3.399e-07 -9.888e-07" />
+                <geom name="l_elfin_link4_visual" type="mesh" mesh="l_elfin_link4_mesh" class="visual" material="metal_grey" />
+                <geom name="l_elfin_link4_collision" type="mesh" mesh="l_elfin_link4_mesh" class="collision" />
+                <body name="l_elfin_link5" pos="0 0.21877 0" quat="6.12323399573677e-17 -1 0 0">
+                  <joint name="l_elfin_joint5" type="hinge" axis="1 0 0" range="-2.56 2.56" limited="true" />
+                  <inertial mass="2.49371418225432" pos="-0.0158710385319 -0.0365214098995 4.94388107361e-07" fullinertia="0.0059859171 0.0034872813 0.0075907395 0.0014567805 6.18e-08 -3.399e-07" />
+                  <geom name="l_elfin_link5_visual" type="mesh" mesh="l_elfin_link5_mesh" class="visual" material="metal" />
+                  <geom name="l_elfin_link5_collision" type="mesh" mesh="l_elfin_link5_mesh" class="collision" />
+                  <body name="l_elfin_link6" pos="0 -0.1065 0" quat="3.74939945665464e-33 -6.12323399573677e-17 1 -6.12323399573677e-17">
+                    <joint name="l_elfin_joint6" type="hinge" axis="0 -1 0" range="-3.14 3.14" limited="true" />
+                    <inertial mass="0.45519408" pos="-0.0009237 -0.042691 -0.0003367" fullinertia="0.0005996763 0.0006053928 0.0006024264 4.326e-06 -8.9301e-06 1.545e-07" />
+                    <geom name="l_elfin_link6_visual" type="mesh" mesh="l_elfin_link6_mesh" class="visual" material="metal_white" />
+                    <geom name="l_elfin_link6_collision" type="mesh" mesh="l_elfin_link6_mesh" class="collision" />
+                    <body name="l_ft_body" pos="0 -0.1055 0" quat="0.5 0.5 -0.5 0.5">
+                      <inertial pos="0 0 0" mass="0.255" fullinertia="0.000114224 0.000114224 0.000193928 0 0 0" />
+                      <geom name="l_flange_adapter_visual" type="cylinder" size="0.039 0.0064" pos="0 0 -0.02065" material="metal_white" class="visual" mass="0" />
+                      <geom name="l_flange_adapter_collision" type="cylinder" size="0.039 0.0064" pos="0 0 -0.02065" class="collision" mass="0" />
+                      <geom name="l_ft_visual" type="cylinder" size="0.039 0.01425" contype="0" conaffinity="0" mass="0" rgba="0.35 0.35 0.38 1" />
+                      <geom name="l_ft_collision" type="cylinder" size="0.039 0.01425" class="collision" mass="0" />
+                      <site name="l_ft_site" pos="0 0 0" size="0.006" rgba="1 0 0 1" />
+                      <body name="gripper_body_l" pos="0 0 0.0175">
+                        <inertial pos="0 0 0" mass="0.01" fullinertia="4.981667e-06 4.981667e-06 9.881667e-06 0 0 0" />
+                        <geom name="gripper_contact_l" type="box" size="0.0385 0.0385 0.0035" contype="1" conaffinity="1" friction="0.8 0.005 0.0001" solref="0.01 1" rgba="0.90 0.30 0.30 1" />
+                        <site name="gripper_tcp_l" size="0.006" rgba="1 1 0 1" pos="0 0 0.0035" />
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="r_elfin_base_link" childclass="robot" pos="0.7 0 0">
+      <body name="r_elfin_base" quat="0.707106781186548 0 0 0.707106781186547">
+        <inertial mass="1.33643600544288" pos="0.000476057496448 -0.00609847721085 0.0271227961552" fullinertia="0.0033361494 0.0027567744 0.0053986008 1.98687e-05 6.0873e-06 -3.92121e-05" />
+        <geom name="r_elfin_base_visual" type="mesh" mesh="r_elfin_base_mesh" class="visual" material="metal_white" />
+        <geom name="r_elfin_base_collision" type="mesh" mesh="r_elfin_base_mesh" class="collision" />
+        <body name="r_elfin_link1" pos="0 0 0.031" quat="0.707106781186548 0.707106781186547 0 0">
+          <joint name="r_elfin_joint1" type="hinge" axis="0 1 0" range="-3.14 3.14" limited="true" />
+          <inertial mass="4.6968405580113" pos="-0.0192425632808 0.120157543892 -2.05350524914e-05" fullinertia="0.0161858835 0.0097480539 0.0199814541 0.0037881237 -4.944e-07 -1.9776e-06" />
+          <geom name="r_elfin_link1_visual" type="mesh" mesh="r_elfin_link1_mesh" class="visual" material="metal" />
+          <geom name="r_elfin_link1_collision" type="mesh" mesh="r_elfin_link1_mesh" class="collision" />
+          <body name="r_elfin_link2" pos="-0.068808 0.1615 0">
+            <joint name="r_elfin_joint2" type="hinge" axis="-1 0 0" range="-2.35 2.35" limited="true" />
+            <inertial mass="1.60578726871323" pos="-0.0363359816546 0.121774838175 -3.84046105722e-05" fullinertia="0.0174527217 0.0016560546 0.0168595962 -0.0008180157 0 3.9861e-06" />
+            <geom name="r_elfin_link2_visual" type="mesh" mesh="r_elfin_link2_mesh" class="visual" material="metal_grey" />
+            <geom name="r_elfin_link2_collision" type="mesh" mesh="r_elfin_link2_mesh" class="collision" />
+            <body name="r_elfin_link3" pos="0 0.266 0" quat="6.12323399573677e-17 -1 0 0">
+              <joint name="r_elfin_joint3" type="hinge" axis="1 0 0" range="-2.61 2.61" limited="true" />
+              <inertial mass="3.3222006800226" pos="0.0513625008301 -0.0377418700977 -1.41484011876e-05" fullinertia="0.0091655271 0.0056319267 0.0115212195 0.0022254489 2.2557e-06 -1.1433e-06" />
+              <geom name="r_elfin_link3_visual" type="mesh" mesh="r_elfin_link3_mesh" class="visual" material="metal" />
+              <geom name="r_elfin_link3_collision" type="mesh" mesh="r_elfin_link3_mesh" class="collision" />
+              <body name="r_elfin_link4" pos="0.068808 -0.10523 0" quat="6.12323399573677e-17 1 0 0">
+                <joint name="r_elfin_joint4" type="hinge" axis="0 1 0" range="-3.14 3.14" limited="true" />
+                <inertial mass="1.1441233731729" pos="-0.0580853772834 0.10002233137 -3.45203877103e-06" fullinertia="0.0073628211 0.0029589222 0.0088114749 0.0025633095 3.399e-07 -9.888e-07" />
+                <geom name="r_elfin_link4_visual" type="mesh" mesh="r_elfin_link4_mesh" class="visual" material="metal_grey" />
+                <geom name="r_elfin_link4_collision" type="mesh" mesh="r_elfin_link4_mesh" class="collision" />
+                <body name="r_elfin_link5" pos="0 0.21877 0" quat="6.12323399573677e-17 -1 0 0">
+                  <joint name="r_elfin_joint5" type="hinge" axis="1 0 0" range="-2.56 2.56" limited="true" />
+                  <inertial mass="2.49371418225432" pos="-0.0158710385319 -0.0365214098995 4.94388107361e-07" fullinertia="0.0059859171 0.0034872813 0.0075907395 0.0014567805 6.18e-08 -3.399e-07" />
+                  <geom name="r_elfin_link5_visual" type="mesh" mesh="r_elfin_link5_mesh" class="visual" material="metal" />
+                  <geom name="r_elfin_link5_collision" type="mesh" mesh="r_elfin_link5_mesh" class="collision" />
+                  <body name="r_elfin_link6" pos="0 -0.1065 0" quat="3.74939945665464e-33 -6.12323399573677e-17 1 -6.12323399573677e-17">
+                    <joint name="r_elfin_joint6" type="hinge" axis="0 -1 0" range="-3.14 3.14" limited="true" />
+                    <inertial mass="0.45519408" pos="-0.0009237 -0.042691 -0.0003367" fullinertia="0.0005996763 0.0006053928 0.0006024264 4.326e-06 -8.9301e-06 1.545e-07" />
+                    <geom name="r_elfin_link6_visual" type="mesh" mesh="r_elfin_link6_mesh" class="visual" material="metal_white" />
+                    <geom name="r_elfin_link6_collision" type="mesh" mesh="r_elfin_link6_mesh" class="collision" />
+                    <body name="r_ft_body" pos="0 -0.1055 0" quat="0.5 0.5 -0.5 0.5">
+                      <inertial pos="0 0 0" mass="0.255" fullinertia="0.000114224 0.000114224 0.000193928 0 0 0" />
+                      <geom name="r_flange_adapter_visual" type="cylinder" size="0.039 0.0064" pos="0 0 -0.02065" material="metal_white" class="visual" mass="0" />
+                      <geom name="r_flange_adapter_collision" type="cylinder" size="0.039 0.0064" pos="0 0 -0.02065" class="collision" mass="0" />
+                      <geom name="r_ft_visual" type="cylinder" size="0.039 0.01425" material="ft_gray" class="visual" mass="0" />
+                      <geom name="r_ft_collision" type="cylinder" size="0.039 0.01425" class="collision" mass="0" />
+                      <site name="r_ft_site" pos="0 0 0" size="0.006" rgba="0 1 0 1" />
+                      <body name="gripper_body_r" pos="0 0 0.0175">
+                        <inertial pos="0 0 0" mass="0.01" fullinertia="4.981667e-06 4.981667e-06 9.881667e-06 0 0 0" />
+                        <geom name="gripper_contact_r" type="box" size="0.0385 0.0385 0.0035" contype="1" conaffinity="1" friction="0.8 0.005 0.0001" solref="0.01 1" rgba="0.30 0.90 0.30 1" />
+                        <site name="gripper_tcp_r" size="0.006" rgba="1 1 0 1" pos="0 0 0.0035" />
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <light pos="0 0 2" dir="0 0 -1" directional="true" />
+  </worldbody>
+  <asset>
+    <material name="metal_white" rgba="0.866666667 0.866666667 0.890196078 1" />
+    <material name="metal" rgba="0.768627451 0.749019608 0.729411765 1" />
+    <material name="metal_grey" rgba="0.501960784 0.501960784 0.501960784 1" />
+    <material name="ft_gray" rgba="0.35 0.35 0.38 1" />
+    <mesh name="l_elfin_base_mesh" file="l_elfin_base.STL" />
+    <mesh name="l_elfin_link1_mesh" file="l_elfin_link1.STL" />
+    <mesh name="l_elfin_link2_mesh" file="l_elfin_link2.STL" />
+    <mesh name="l_elfin_link3_mesh" file="l_elfin_link3.STL" />
+    <mesh name="l_elfin_link4_mesh" file="l_elfin_link4.STL" />
+    <mesh name="l_elfin_link5_mesh" file="l_elfin_link5.STL" />
+    <mesh name="l_elfin_link6_mesh" file="l_elfin_link6.STL" />
+    <mesh name="r_elfin_base_mesh" file="r_elfin_base.STL" />
+    <mesh name="r_elfin_link1_mesh" file="r_elfin_link1.STL" />
+    <mesh name="r_elfin_link2_mesh" file="r_elfin_link2.STL" />
+    <mesh name="r_elfin_link3_mesh" file="r_elfin_link3.STL" />
+    <mesh name="r_elfin_link4_mesh" file="r_elfin_link4.STL" />
+    <mesh name="r_elfin_link5_mesh" file="r_elfin_link5.STL" />
+    <mesh name="r_elfin_link6_mesh" file="r_elfin_link6.STL" />
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300" />
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2" />
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072" />
+  </asset>
+  <actuator>
+    <motor name="l_elfin_joint1_tau" joint="l_elfin_joint1" gear="1" ctrllimited="true" ctrlrange="-104 104" />
+    <motor name="l_elfin_joint2_tau" joint="l_elfin_joint2" gear="1" ctrllimited="true" ctrlrange="-104 104" />
+    <motor name="l_elfin_joint3_tau" joint="l_elfin_joint3" gear="1" ctrllimited="true" ctrlrange="-69 69" />
+    <motor name="l_elfin_joint4_tau" joint="l_elfin_joint4" gear="1" ctrllimited="true" ctrlrange="-69 69" />
+    <motor name="l_elfin_joint5_tau" joint="l_elfin_joint5" gear="1" ctrllimited="true" ctrlrange="-34 34" />
+    <motor name="l_elfin_joint6_tau" joint="l_elfin_joint6" gear="1" ctrllimited="true" ctrlrange="-34 34" />
+    <motor name="r_elfin_joint1_tau" joint="r_elfin_joint1" gear="1" ctrllimited="true" ctrlrange="-104 104" />
+    <motor name="r_elfin_joint2_tau" joint="r_elfin_joint2" gear="1" ctrllimited="true" ctrlrange="-104 104" />
+    <motor name="r_elfin_joint3_tau" joint="r_elfin_joint3" gear="1" ctrllimited="true" ctrlrange="-69 69" />
+    <motor name="r_elfin_joint4_tau" joint="r_elfin_joint4" gear="1" ctrllimited="true" ctrlrange="-69 69" />
+    <motor name="r_elfin_joint5_tau" joint="r_elfin_joint5" gear="1" ctrllimited="true" ctrlrange="-34 34" />
+    <motor name="r_elfin_joint6_tau" joint="r_elfin_joint6" gear="1" ctrllimited="true" ctrlrange="-34 34" />
+  </actuator>
+  <sensor>
+    <force name="l_force" site="l_ft_site" />
+    <torque name="l_torque" site="l_ft_site" />
+    <force name="r_force" site="r_ft_site" />
+    <torque name="r_torque" site="r_ft_site" />
+    <jointpos name="l_q1" joint="l_elfin_joint1" />
+    <jointpos name="l_q2" joint="l_elfin_joint2" />
+    <jointpos name="l_q3" joint="l_elfin_joint3" />
+    <jointpos name="l_q4" joint="l_elfin_joint4" />
+    <jointpos name="l_q5" joint="l_elfin_joint5" />
+    <jointpos name="l_q6" joint="l_elfin_joint6" />
+    <jointpos name="r_q1" joint="r_elfin_joint1" />
+    <jointpos name="r_q2" joint="r_elfin_joint2" />
+    <jointpos name="r_q3" joint="r_elfin_joint3" />
+    <jointpos name="r_q4" joint="r_elfin_joint4" />
+    <jointpos name="r_q5" joint="r_elfin_joint5" />
+    <jointpos name="r_q6" joint="r_elfin_joint6" />
+    <jointvel name="l_dq1" joint="l_elfin_joint1" />
+    <jointvel name="l_dq2" joint="l_elfin_joint2" />
+    <jointvel name="l_dq3" joint="l_elfin_joint3" />
+    <jointvel name="l_dq4" joint="l_elfin_joint4" />
+    <jointvel name="l_dq5" joint="l_elfin_joint5" />
+    <jointvel name="l_dq6" joint="l_elfin_joint6" />
+    <jointvel name="r_dq1" joint="r_elfin_joint1" />
+    <jointvel name="r_dq2" joint="r_elfin_joint2" />
+    <jointvel name="r_dq3" joint="r_elfin_joint3" />
+    <jointvel name="r_dq4" joint="r_elfin_joint4" />
+    <jointvel name="r_dq5" joint="r_elfin_joint5" />
+    <jointvel name="r_dq6" joint="r_elfin_joint6" />
+    <framepos name="l_tcp_pos" objtype="site" objname="gripper_tcp_l" />
+    <framequat name="l_tcp_quat" objtype="site" objname="gripper_tcp_l" />
+    <framepos name="r_tcp_pos" objtype="site" objname="gripper_tcp_r" />
+    <framequat name="r_tcp_quat" objtype="site" objname="gripper_tcp_r" />
+    <framepos name="object_pos" objtype="body" objname="grasp_object" />
+    <framequat name="object_quat" objtype="body" objname="grasp_object" />
+    <framelinvel name="object_linvel" objtype="body" objname="grasp_object" />
+    <frameangvel name="object_angvel" objtype="body" objname="grasp_object" />
+  </sensor>
+</mujoco>

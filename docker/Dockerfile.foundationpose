@@ -1,0 +1,12 @@
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates tar gzip libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+    libgomp1 libx11-6 libegl1 libstdc++6 libgcc-s1 libtbb12 \
+    libusb-1.0-0 libudev1 build-essential ninja-build \
+    && rm -rf /var/lib/apt/lists/*
+# The archive is mounted at runtime so rebuilds do not send 3.9 GB as build context.
+COPY docker/scripts/local_foundationpose_entrypoint.sh /local_foundationpose_entrypoint.sh
+COPY docker/scripts/limit_foundationpose_batch.py /limit_foundationpose_batch.py
+RUN chmod +x /local_foundationpose_entrypoint.sh
+ENTRYPOINT ["/local_foundationpose_entrypoint.sh"]

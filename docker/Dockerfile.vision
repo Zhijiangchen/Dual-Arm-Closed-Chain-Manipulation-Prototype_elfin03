@@ -1,0 +1,23 @@
+# Modern vision runtime, separate from the unchanged ROS Melodic/Python 2 image.
+FROM python:3.11-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics MPLCONFIGDIR=/tmp/matplotlib
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates openssh-client libusb-1.0-0 libudev1 libgl1 libglib2.0-0 libgomp1 \
+    libx11-6 libxext6 libxrender1 libsm6 libice6 libxcb1 libxcb-xinerama0 \
+    libxcb-cursor0 libxkbcommon-x11-0 libegl1 fonts-dejavu-core fontconfig \
+    && rm -rf /var/lib/apt/lists/*
+COPY src/rrt_visual_grasp/requirements-vision.txt /opt/requirements-vision.txt
+RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+      'torch==2.14.1' 'torchvision==0.29.2' \
+    && python -m pip install --no-cache-dir -r /opt/requirements-vision.txt \
+    && python -m pip check
+# OpenCV's bundled Qt looks here instead of the system font directory.
+RUN python -c "import cv2, pathlib, shutil; shutil.copytree('/usr/share/fonts/truetype/dejavu', pathlib.Path(cv2.__file__).parent/'qt'/'fonts', dirs_exist_ok=True)"
+COPY src/rrt_visual_grasp /opt/rrt_visual_grasp
+COPY docker/scripts/vision_entrypoint.py docker/scripts/preflight_vision.py /opt/vision_tools/
+# Build-time CPU inference checks the shipped weights against the installed runtime.
+RUN python /opt/vision_tools/preflight_vision.py --model /opt/rrt_visual_grasp/models/box_segment.pt \
+    && python -m pip freeze > /opt/vision-resolved-requirements.txt
+ENTRYPOINT ["python", "/opt/vision_tools/vision_entrypoint.py"]
+CMD ["python", "/opt/vision_tools/preflight_vision.py", "--camera"]

@@ -1,0 +1,14 @@
+<launch>
+  <arg name="model_xml" default="$(find dual_elfin03_description)/mujoco/dual_arm_elfin3_torque_grasp.xml"/>
+  <arg name="show_viewer" default="true"/>
+  <arg name="realtime_factor" default="1.0"/>
+  <arg name="initial_q" default="[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"/>
+  <include file="$(find dual_elfin03_bringup)/launch/mujoco_planning_control.launch">
+    <arg name="model_xml" value="$(arg model_xml)"/>
+    <arg name="show_viewer" value="$(arg show_viewer)"/>
+    <arg name="realtime_factor" value="$(arg realtime_factor)"/>
+    <arg name="initial_q" value="$(arg initial_q)"/>
+    <arg name="run_single_target_test" value="false"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/stage12_reference.launch"/>
+</launch>

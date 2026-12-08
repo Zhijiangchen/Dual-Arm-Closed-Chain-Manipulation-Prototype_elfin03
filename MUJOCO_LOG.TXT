@@ -1,0 +1,8 @@
+WARNING Sat Nov 14 18:56:41 2026: Nan, Inf or huge value in QACC at DOF 12. The simulation is unstable. Time = 0.0020.
+
+WARNING Sat Nov 14 18:56:51 2026: Insufficient arena memory for the number of constraints generated. Increase arena memory allocation above 128M bytes. Time = 0.0010.
+
+WARNING Sat Nov 14 18:56:52 2026: Nan, Inf or huge value in QACC at DOF 13. The simulation is unstable. Time = 0.0040.
+
+WARNING Sat Nov 14 18:56:52 2026: Insufficient arena memory for the number of constraints generated. Increase arena memory allocation above 128M bytes. Time = 0.0020.
+

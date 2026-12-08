@@ -1,0 +1,51 @@
+<launch>
+  <!-- Primary online real-robot entry; Stage-1 starts at live joint feedback. -->
+  <arg name="left_robot_ip" default="192.168.1.11"/>
+  <arg name="right_robot_ip" default="192.168.0.10"/>
+  <arg name="velocity_scale" default="0.10"/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="auto_startup" default="false"/>
+  <arg name="left_hps_wrench_topic" default="/hps_ft060/left/wrench"/>
+  <arg name="right_hps_wrench_topic" default="/hps_ft060/right/wrench"/>
+  <arg name="start_hps_serial_drivers" default="true"/>
+  <arg name="left_hps_port" default="$(optenv HPS_FT_LEFT_PORT /dev/hps_ft_left)"/>
+  <arg name="right_hps_port" default="$(optenv HPS_FT_RIGHT_PORT /dev/hps_ft_right)"/>
+  <arg name="left_target_xyz" default="[-0.125, 0.0, 0.065]"/>
+  <arg name="left_target_rpy_degrees" default="[0.0, 90.0, 0.0]"/>
+  <arg name="right_target_xyz" default="[0.125, 0.0, 0.065]"/>
+  <arg name="right_target_rpy_degrees" default="[0.0, -90.0, 0.0]"/>
+  <arg name="speed_scale" default="1.0"/>
+  <arg name="planning_timeout" default="600.0"/>
+  <arg name="show_runtime_plot" default="true"/>
+  <arg name="plot_output_directory" default="/root/dual_elfin03_outputs"/>
+  <include file="$(find dual_elfin03_bringup)/launch/real_adaptive_grasp_control.launch">
+    <arg name="left_robot_ip" value="$(arg left_robot_ip)"/>
+    <arg name="right_robot_ip" value="$(arg right_robot_ip)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="command_output_enabled" value="$(arg command_output_enabled)"/>
+    <arg name="auto_startup" value="$(arg auto_startup)"/>
+    <arg name="auto_start_grasp" value="true"/>
+    <arg name="transport_enabled" value="false"/>
+    <arg name="reference_source" value="online_topics"/>
+    <arg name="publish_planned_trajectory" value="false"/>
+    <arg name="left_hps_wrench_topic" value="$(arg left_hps_wrench_topic)"/>
+    <arg name="right_hps_wrench_topic" value="$(arg right_hps_wrench_topic)"/>
+    <arg name="start_hps_serial_drivers" value="$(arg start_hps_serial_drivers)"/>
+    <arg name="left_hps_port" value="$(arg left_hps_port)"/>
+    <arg name="right_hps_port" value="$(arg right_hps_port)"/>
+    <arg name="show_runtime_plot" value="$(arg show_runtime_plot)"/>
+    <arg name="plot_output_directory" value="$(arg plot_output_directory)"/>
+    <arg name="require_streaming_ready" value="$(arg command_output_enabled)"/>
+    <arg name="hardware_velocity_scale" value="$(arg velocity_scale)"/>
+  </include>
+  <include file="$(find dual_elfin03_grasp)/launch/online_sequence.launch">
+    <arg name="sequence" value="stage123"/>
+    <arg name="start_stage2_server" value="false"/>
+    <arg name="left_target_xyz" value="$(arg left_target_xyz)"/>
+    <arg name="left_target_rpy_degrees" value="$(arg left_target_rpy_degrees)"/>
+    <arg name="right_target_xyz" value="$(arg right_target_xyz)"/>
+    <arg name="right_target_rpy_degrees" value="$(arg right_target_rpy_degrees)"/>
+    <arg name="speed_scale" value="$(arg speed_scale)"/>
+    <arg name="planning_timeout" value="$(arg planning_timeout)"/>
+  </include>
+</launch>

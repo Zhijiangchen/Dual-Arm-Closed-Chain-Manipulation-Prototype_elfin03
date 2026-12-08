@@ -1,0 +1,56 @@
+<launch>
+  <arg name="config_file" default="$(find dual_elfin03_grasp)/config/grasp.yaml"/>
+  <arg name="load_runtime_override" default="false"/>
+  <arg name="runtime_override_file" default="$(find dual_elfin03_grasp)/config/grasp_real_hardware_override.yaml"/>
+  <arg name="transport_config_file" default="$(find dual_elfin03_closed_chain_transport)/config/closed_chain_transport.yaml"/>
+  <arg name="hybrid_config_file" default="$(find dual_elfin03_hybrid_force_position)/config/hybrid_force_position.yaml"/>
+  <arg name="planner_config" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="urdf_path" default="$(find dual_elfin03_description)/urdf/dual_arm_elfin3.urdf"/>
+  <arg name="auto_start" default="false"/>
+  <arg name="reference_source" default="mat_files"/>
+  <arg name="transport_enabled" default="false"/>
+  <arg name="transport_loop" default="false"/>
+  <arg name="adaptive_update_during_transport" default="false"/>
+  <arg name="hybrid_enabled" default="$(arg transport_enabled)"/>
+  <arg name="left_wrench_input" default="/mujoco/left_wrench"/>
+  <arg name="right_wrench_input" default="/mujoco/right_wrench"/>
+  <arg name="use_hps_processor" default="false"/>
+  <arg name="show_runtime_plot" default="true"/>
+  <arg name="plot_output_directory" default="/root/dual_elfin03_outputs"/>
+  <arg name="require_streaming_ready" default="false"/>
+  <arg name="hardware_velocity_scale" default="1.0"/>
+  <include file="$(find dual_elfin03_adaptive_compliance)/launch/adaptive_compliance.launch">
+    <arg name="left_input_topic" value="$(arg left_wrench_input)"/>
+    <arg name="right_input_topic" value="$(arg right_wrench_input)"/>
+    <arg name="use_hps_processor" value="$(arg use_hps_processor)"/>
+  </include>
+  <rosparam command="load" file="$(arg config_file)"/>
+  <rosparam command="load" file="$(arg transport_config_file)"/>
+  <rosparam command="load" file="$(arg hybrid_config_file)"/>
+  <!-- Runtime values load last.  They contain documented real-hardware
+       contact/admittance adaptations and a bandwidth-only transport overlay
+       for the 50 Hz position-ServoJ boundary.  MATLAB/MuJoCo base parameters,
+       state logic and force/position equations remain unchanged. -->
+  <rosparam if="$(arg load_runtime_override)" command="load"
+            file="$(arg runtime_override_file)"/>
+  <param name="grasp_control/auto_start" value="$(arg auto_start)"/>
+  <param name="force_sensor/input_is_preprocessed" value="$(arg use_hps_processor)"/>
+  <param name="force_sensor/require_external_tare_ready" value="$(arg use_hps_processor)"/>
+  <param name="closed_chain_transport/enabled" value="$(arg transport_enabled)"/>
+  <param name="closed_chain_transport/loop" value="$(arg transport_loop)"/>
+  <param name="grasp_control/adaptive/update_during_transport"
+         value="$(arg adaptive_update_during_transport)"/>
+  <param name="hybrid_force_position/enabled" value="$(arg hybrid_enabled)"/>
+  <param name="grasp_control/ros/require_streaming_ready" value="$(arg require_streaming_ready)"/>
+  <param name="grasp_control/execution_timing/hardware_velocity_scale" value="$(arg hardware_velocity_scale)"/>
+  <node pkg="dual_elfin03_grasp" type="dual_elfin03_grasp_controller.py"
+        name="dual_elfin03_grasp_controller" output="screen">
+    <param name="planner_config" value="$(arg planner_config)"/>
+    <param name="urdf_path" value="$(arg urdf_path)"/>
+    <param name="reference_source" value="$(arg reference_source)"/>
+  </node>
+  <include file="$(find dual_elfin03_adaptive_compliance)/launch/ft_mode_realtime_plot.launch">
+    <arg name="show_plot" value="$(arg show_runtime_plot)"/>
+    <arg name="output_directory" value="$(arg plot_output_directory)"/>
+  </include>
+</launch>

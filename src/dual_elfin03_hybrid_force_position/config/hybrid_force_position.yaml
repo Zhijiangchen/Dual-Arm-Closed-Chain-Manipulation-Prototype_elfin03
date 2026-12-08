@@ -1,0 +1,12 @@
+hybrid_force_position:
+  enabled: true
+  # No artificial selection matrix is introduced.  The Simulink design uses:
+  # position channel = object quintic transport reference;
+  # force channel = adaptive grasp admittance delta/deltaDot/deltaDDot;
+  # coupling = TransportGraspTarget along each TCP local Z axis.
+  compliant_axis: tcp_local_z
+  retain_grasp_force_supervisor: true
+  real_sensor_interface:
+    message_type: geometry_msgs/WrenchStamped
+    left_topic: /hps_ft060/left/wrench
+    right_topic: /hps_ft060/right/wrench

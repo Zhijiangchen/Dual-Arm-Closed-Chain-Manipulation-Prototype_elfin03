@@ -1,0 +1,3 @@
+dual_arm_effort_controller:
+  type: effort_controllers/JointGroupEffortController
+  joints: [l_elfin_joint1, l_elfin_joint2, l_elfin_joint3, l_elfin_joint4, l_elfin_joint5, l_elfin_joint6, r_elfin_joint1, r_elfin_joint2, r_elfin_joint3, r_elfin_joint4, r_elfin_joint5, r_elfin_joint6]

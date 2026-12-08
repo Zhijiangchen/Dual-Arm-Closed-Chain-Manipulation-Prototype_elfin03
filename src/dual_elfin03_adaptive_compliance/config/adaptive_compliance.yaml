@@ -1,0 +1,50 @@
+# Sensor-source boundary. MuJoCo uses the transparent adapter; real operation
+# uses the converted HPS-FT060E V5 processor. Both publish canonical
+# geometry_msgs/WrenchStamped topics for the unchanged grasp controller.
+force_sensor:
+  left_input_topic: /mujoco/left_wrench
+  right_input_topic: /mujoco/right_wrench
+  left_canonical_topic: /dual_elfin03/ft/left/raw
+  right_canonical_topic: /dual_elfin03/ft/right/raw
+  message_timeout: 0.100
+  low_pass_cutoff_hz: 15.0
+  normal_axis_sensor: [0.0, 0.0, 1.0]
+  # MuJoCo virtual FT convention. Real HPS signs are isolated below.
+  force_sign_left: 1.0
+  force_sign_right: 1.0
+  input_is_preprocessed: false
+  require_external_tare_ready: false
+  left_ready_topic: /dual_elfin03/ft/left/tare_ready
+  right_ready_topic: /dual_elfin03/ft/right/tare_ready
+  left_valid_topic: /dual_elfin03/ft/left/control_valid
+  right_valid_topic: /dual_elfin03/ft/right/control_valid
+  hps_ft060e:
+    update_rate: 250.0
+    # ROS receive queue is 1; this socket buffer only needs to hold one
+    # serialized WrenchStamped plus transport overhead.
+    subscriber_buffer_bytes: 4096
+    tare_duration: 20.0
+    minimum_tare_samples: 200
+    # Twenty seconds is the minimum. Freeze only after the Kalman bias-rate
+    # estimate remains stable continuously, so warm-up drift cannot become the
+    # grasp zero. Force axes use N/s; torque axes use Nm/s.
+    tare_stability_rate_limits: [0.02, 0.02, 0.02, 0.002, 0.002, 0.002]
+    tare_stability_hold_time: 2.0
+    low_pass_cutoff_hz: 10.0
+    stale_timeout: 0.05
+    normal_axis_sensor: [0.0, 0.0, 1.0]
+    force_sign_left: -1.0
+    force_sign_right: -1.0
+    gravity_wrench_left: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    gravity_wrench_right: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    calibration_matrix:
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.971441940531611, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    calibration_offset: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    mode_topic: /dual_elfin03_grasp/ft_mode
+    left_diagnostics_topic: /dual_elfin03/ft/left/diagnostics
+    right_diagnostics_topic: /dual_elfin03/ft/right/diagnostics

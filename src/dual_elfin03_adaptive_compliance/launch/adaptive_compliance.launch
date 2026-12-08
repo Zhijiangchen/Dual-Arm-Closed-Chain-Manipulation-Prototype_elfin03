@@ -1,0 +1,41 @@
+<launch>
+  <arg name="config_file" default="$(find dual_elfin03_adaptive_compliance)/config/adaptive_compliance.yaml"/>
+  <arg name="left_input_topic" default="/mujoco/left_wrench"/>
+  <arg name="right_input_topic" default="/mujoco/right_wrench"/>
+  <arg name="use_hps_processor" default="false"/>
+  <rosparam command="load" file="$(arg config_file)"/>
+  <group unless="$(arg use_hps_processor)">
+  <node pkg="dual_elfin03_adaptive_compliance" type="wrench_source_adapter.py"
+        name="left_wrench_source_adapter" output="screen">
+    <param name="input_topic" value="$(arg left_input_topic)"/>
+    <param name="side" value="left"/>
+  </node>
+  <node pkg="dual_elfin03_adaptive_compliance" type="wrench_source_adapter.py"
+        name="right_wrench_source_adapter" output="screen">
+    <param name="input_topic" value="$(arg right_input_topic)"/>
+    <param name="side" value="right"/>
+  </node>
+  </group>
+  <group if="$(arg use_hps_processor)">
+    <node pkg="dual_elfin03_adaptive_compliance" type="hps_ft060e_processor.py"
+          name="left_hps_ft060e_processor" output="screen">
+      <param name="side" value="left"/>
+      <param name="input_topic" value="$(arg left_input_topic)"/>
+      <param name="output_topic" value="/dual_elfin03/ft/left/raw"/>
+      <param name="ready_topic" value="/dual_elfin03/ft/left/tare_ready"/>
+      <param name="valid_topic" value="/dual_elfin03/ft/left/control_valid"/>
+      <param name="diagnostics_topic" value="/dual_elfin03/ft/left/diagnostics"/>
+      <param name="mode_topic" value="/dual_elfin03_grasp/ft_mode"/>
+    </node>
+    <node pkg="dual_elfin03_adaptive_compliance" type="hps_ft060e_processor.py"
+          name="right_hps_ft060e_processor" output="screen">
+      <param name="side" value="right"/>
+      <param name="input_topic" value="$(arg right_input_topic)"/>
+      <param name="output_topic" value="/dual_elfin03/ft/right/raw"/>
+      <param name="ready_topic" value="/dual_elfin03/ft/right/tare_ready"/>
+      <param name="valid_topic" value="/dual_elfin03/ft/right/control_valid"/>
+      <param name="diagnostics_topic" value="/dual_elfin03/ft/right/diagnostics"/>
+      <param name="mode_topic" value="/dual_elfin03_grasp/ft_mode"/>
+    </node>
+  </group>
+</launch>

@@ -1,0 +1,29 @@
+<launch>
+  <!-- Planning JointTrajectory -> Simulink-equivalent computed torque control. -->
+  <arg name="config_file" default="$(find dual_elfin03_trajectory_control)/config/trajectory_control.yaml"/>
+  <arg name="planner_config_file" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="urdf_file" default=""/>
+  <arg name="command_output_enabled" default="false"/>
+  <arg name="reject_start_mismatch" default="false"/>
+  <arg name="accept_planned_trajectory_topic" default="true"/>
+  <arg name="accept_streaming_reference" default="true"/>
+  <arg name="streaming_reference_topic" default="/dual_elfin03_controller/streaming_reference"/>
+  <arg name="planned_trajectory_topic" default="/dual_elfin03_controller/command"/>
+  <arg name="joint_state_topic" default="/joint_states"/>
+  <arg name="torque_command_topic" default="/dual_elfin03/torque_command"/>
+  <rosparam command="load" file="$(arg config_file)"/>
+  <param name="controller/planner_config_file" value="$(arg planner_config_file)"/>
+  <param name="controller/urdf_file" value="$(arg urdf_file)"/>
+  <param name="controller/command_output_enabled" value="$(arg command_output_enabled)"/>
+  <param name="controller/reject_start_mismatch" value="$(arg reject_start_mismatch)"/>
+  <param name="controller/accept_planned_trajectory_topic" value="$(arg accept_planned_trajectory_topic)"/>
+  <param name="controller/accept_streaming_reference" value="$(arg accept_streaming_reference)"/>
+  <param name="controller/streaming_reference_topic" value="$(arg streaming_reference_topic)"/>
+  <param name="controller/planned_trajectory_topic" value="$(arg planned_trajectory_topic)"/>
+  <param name="controller/joint_state_topic" value="$(arg joint_state_topic)"/>
+  <param name="controller/torque_command_topic" value="$(arg torque_command_topic)"/>
+  <node pkg="dual_elfin03_trajectory_control"
+        type="dual_elfin03_computed_torque_controller.py"
+        name="dual_elfin03_computed_torque_controller"
+        output="screen"/>
+</launch>

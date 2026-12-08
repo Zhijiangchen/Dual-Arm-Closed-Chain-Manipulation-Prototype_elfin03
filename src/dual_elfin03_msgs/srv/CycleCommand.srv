@@ -1,0 +1,8 @@
+# Single controller remains the sole publisher of streaming references.
+# status | release | execute | reload | stop
+string command
+trajectory_msgs/JointTrajectory trajectory
+trajectory_msgs/JointTrajectory secondary
+---
+bool success
+string message

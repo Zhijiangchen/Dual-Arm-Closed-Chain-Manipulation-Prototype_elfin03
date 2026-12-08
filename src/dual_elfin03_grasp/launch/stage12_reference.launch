@@ -1,0 +1,13 @@
+<launch>
+  <arg name="config_file" default="$(find dual_elfin03_grasp)/config/grasp.yaml"/>
+  <arg name="planner_config" default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <rosparam command="load" file="$(arg config_file)"/>
+  <node pkg="dual_elfin03_grasp" type="run_stage12_reference.py"
+        name="dual_elfin03_stage12_runner" output="screen">
+    <param name="planner_config" value="$(arg planner_config)"/>
+    <param name="trajectory_topic" value="/dual_elfin03_controller/command"/>
+    <param name="complete_topic" value="/dual_elfin03_stage12/complete"/>
+    <param name="completion_margin" value="2.5"/>
+    <param name="final_position_tolerance" value="0.02"/>
+  </node>
+</launch>

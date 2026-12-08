@@ -1,0 +1,6 @@
+<launch>
+  <!-- TransportGraspTarget is called by dual_elfin03_grasp_controller after
+       GRASP_COMPLETE, retaining the same adaptive force state. -->
+  <arg name="config_file" default="$(find dual_elfin03_hybrid_force_position)/config/hybrid_force_position.yaml"/>
+  <rosparam command="load" file="$(arg config_file)"/>
+</launch>

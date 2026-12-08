@@ -1,0 +1,11 @@
+# Direct dependency pins used by docker/Dockerfile.vision (Python 3.11).
+# Docker build runs pip check, imports, weight loading and CPU inference.
+# Resolved transitive versions are saved in the image at /opt/vision-resolved-requirements.txt.
+numpy==2.2.6
+opencv-python==5.0.0.93
+paramiko==5.1.0
+requests==2.34.2
+ultralytics==8.4.202
+torch==2.14.1
+torchvision==0.29.2
+pyrealsense2==2.59.1.11053

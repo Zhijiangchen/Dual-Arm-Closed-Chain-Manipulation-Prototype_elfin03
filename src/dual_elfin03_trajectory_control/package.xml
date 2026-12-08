@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dual_elfin03_trajectory_control</name>
+  <version>0.1.0</version>
+  <description>Dual Elfin03 computed-torque trajectory controller converted from the Simulink PD plus gravity/dynamics design.</description>
+  <maintainer email="maintainer@example.com">dual-arm-team</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>actionlib</depend>
+  <depend>control_msgs</depend>
+  <depend>dual_elfin03_planner</depend>
+  <depend>pinocchio</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <exec_depend>python-numpy</exec_depend>
+</package>

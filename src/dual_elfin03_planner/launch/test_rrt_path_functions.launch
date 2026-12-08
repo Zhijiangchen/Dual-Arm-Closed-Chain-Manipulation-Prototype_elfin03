@@ -1,0 +1,15 @@
+<launch>
+  <arg name="mounting_mode" default="pedestal"/>
+  <arg name="config_file"
+       default="$(find dual_elfin03_planner)/config/dual_arm_efin3_config.yaml"/>
+  <arg name="require_valid" default="false"/>
+
+  <node pkg="dual_elfin03_planner"
+        type="test_rrt_path_functions.py"
+        name="test_rrt_path_functions"
+        output="screen">
+    <param name="mounting_mode" value="$(arg mounting_mode)"/>
+    <param name="config_file" value="$(arg config_file)"/>
+    <param name="require_valid" value="$(arg require_valid)"/>
+  </node>
+</launch>
